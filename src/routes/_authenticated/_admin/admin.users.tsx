@@ -10,6 +10,7 @@ import {
   useDeleteUserMutation,
 } from '../../../lib/api/queries'
 import { PageHeader } from '../../../components/layout/PageHeader'
+import { EditIcon, TrashIcon } from '../../../components/ui/ActionIcons'
 import { ResetPasswordModal } from '../../../components/ui/ResetPasswordModal'
 import { UserActiveTermsModal } from '../../../components/ui/UserActiveTermsModal'
 import { useI18n } from '../../../lib/i18n'
@@ -242,17 +243,19 @@ function AdminUsersPage() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 mt-1">
+                  <div className="flex items-center justify-end gap-2 mt-1">
                     <button
                       type="button"
                       onClick={() => handleOpenResetModal(user)}
-                      className="h-10 px-2 inline-flex items-center justify-center text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                      aria-label={t.users.resetPassword}
+                      title={t.users.resetPassword}
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                     >
-                      {t.users.resetPassword}
+                      <EditIcon />
                     </button>
 
                     {isSelf ? (
-                      <span className="h-10 px-2 inline-flex items-center justify-center text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">
+                      <span className="h-10 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">
                         {t.common.protected}
                       </span>
                     ) : (
@@ -260,9 +263,11 @@ function AdminUsersPage() {
                         type="button"
                         onClick={() => handleDeleteUser(user)}
                         disabled={deleteUserMutation.isPending}
-                        className="h-10 px-2 inline-flex items-center justify-center text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                        aria-label={t.users.deleteUser}
+                        title={t.users.deleteUser}
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                       >
-                        {t.users.deleteUser}
+                        <TrashIcon />
                       </button>
                     )}
                   </div>
@@ -332,13 +337,15 @@ function AdminUsersPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenResetModal(user)}
-                        className="h-10 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                        aria-label={t.users.resetPassword}
+                        title={t.users.resetPassword}
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                       >
-                        {t.users.resetPassword}
+                        <EditIcon />
                       </button>
 
                       {isSelf ? (
-                        <span className="h-10 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-md select-none">
+                        <span className="h-9 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">
                           {t.common.protected}
                         </span>
                       ) : (
@@ -346,9 +353,11 @@ function AdminUsersPage() {
                           type="button"
                           onClick={() => handleDeleteUser(user)}
                           disabled={deleteUserMutation.isPending}
-                          className="h-10 px-3 inline-flex items-center justify-center text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-md transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                          aria-label={t.users.deleteUser}
+                          title={t.users.deleteUser}
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                         >
-                          {t.users.deleteUser}
+                          <TrashIcon />
                         </button>
                       )}
                     </div>

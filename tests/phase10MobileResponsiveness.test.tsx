@@ -462,6 +462,13 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
       expect(mobileList).not.toBeNull()
       expect(screen.getAllByText('ADMIN')[0]).toBeInTheDocument()
       expect(screen.getAllByText('Protegido')[0]).toBeInTheDocument()
+
+      const mobileResetBtn = within(mobileList as HTMLElement).getByRole('button', {
+        name: 'Redefinir Senha',
+      })
+      expect(mobileResetBtn).toHaveClass('w-10', 'h-10')
+      expect(mobileResetBtn.querySelector('svg')).not.toBeNull()
+      expect(mobileResetBtn.textContent).toBe('')
     })
   })
 })

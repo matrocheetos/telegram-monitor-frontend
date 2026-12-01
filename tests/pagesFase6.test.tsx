@@ -561,7 +561,22 @@ describe('Fase 6: Admin Exclusive Pages (Boards 4, 4b, 5, 6)', () => {
       expect(screen.getAllByText('@joaosilva')[0]).toBeInTheDocument()
       expect(screen.getAllByText('USER')[0]).toBeInTheDocument()
       expect(screen.getAllByText('5 termos ativos')[0]).toBeInTheDocument()
-      expect(screen.getAllByRole('button', { name: 'Remover' })[0]).toBeInTheDocument()
+
+      const resetBtns = screen.getAllByRole('button', { name: 'Redefinir Senha' })
+      expect(resetBtns.length).toBeGreaterThanOrEqual(2)
+      resetBtns.forEach((btn) => {
+        expect(btn.querySelector('svg')).not.toBeNull()
+        expect(btn.textContent).toBe('')
+        expect(btn).toHaveAttribute('title', 'Redefinir Senha')
+      })
+
+      const removeBtns = screen.getAllByRole('button', { name: 'Remover' })
+      expect(removeBtns.length).toBeGreaterThanOrEqual(2)
+      removeBtns.forEach((btn) => {
+        expect(btn.querySelector('svg')).not.toBeNull()
+        expect(btn.textContent).toBe('')
+        expect(btn).toHaveAttribute('title', 'Remover')
+      })
     })
 
     it('deletes user after confirmation', async () => {
