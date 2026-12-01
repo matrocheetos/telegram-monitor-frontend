@@ -53,8 +53,8 @@ export function InterestInlineEditRow({
       data-testid={`inline-edit-row-${interest.id}`}
       className="bg-[#eff6ff] border-[1.5px] border-[#93c5fd] rounded-[10px] py-3 px-4 my-1 flex flex-col gap-2"
     >
-      <div className="flex items-center gap-4">
-        <div className="flex-1 min-w-0">
+      <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1.15fr)_136px_112px_84px] items-center gap-4">
+        <div className="min-w-0">
           <input
             ref={termInputRef}
             type="text"
@@ -70,7 +70,7 @@ export function InterestInlineEditRow({
           />
         </div>
 
-        <div className="w-64 lg:w-72 flex-shrink-0">
+        <div className="min-w-0">
           <input
             type="text"
             name="editExcludedTerms"
@@ -85,7 +85,7 @@ export function InterestInlineEditRow({
           />
         </div>
 
-        <div className="w-36 flex-shrink-0">
+        <div className="min-w-0">
           <div className="w-full h-10 px-2.5 bg-white border border-slate-300 rounded-lg flex items-center gap-1.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-colors">
             <span aria-hidden="true" className="text-xs font-semibold text-slate-500 select-none">
               {t.dashboard.currencyPrefix}
@@ -107,7 +107,7 @@ export function InterestInlineEditRow({
           </div>
         </div>
 
-        <div className="w-36 flex-shrink-0 text-center text-xs">
+        <div className="text-center text-xs">
           {formattedLastAlert ? (
             <span className="text-slate-500 tabular-nums">{formattedLastAlert}</span>
           ) : (
@@ -115,7 +115,7 @@ export function InterestInlineEditRow({
           )}
         </div>
 
-        <div className="w-24 flex-shrink-0 flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2">
           <button
             type="submit"
             disabled={isPending}

@@ -605,12 +605,12 @@ function DashboardPage() {
 
           {/* Desktop Table (>= md) */}
           <div className="hidden md:block">
-            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 mb-2 flex items-center gap-4 text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
-              <span className="flex-1 min-w-0">{t.dashboard.termHeader}</span>
-              <span className="w-64 lg:w-72 flex-shrink-0 text-left">{t.dashboard.rulesHeader}</span>
-              <span className="w-36 flex-shrink-0 text-center">{t.dashboard.targetPriceHeader}</span>
-              <span className="w-36 flex-shrink-0 text-center">{t.dashboard.lastAlertHeader}</span>
-              <span className="w-24 flex-shrink-0 text-right">{t.dashboard.actionHeader}</span>
+            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 mb-2 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1.15fr)_136px_112px_84px] items-center gap-4 text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
+              <span className="min-w-0">{t.dashboard.termHeader}</span>
+              <span className="min-w-0 text-left">{t.dashboard.rulesHeader}</span>
+              <span className="text-center">{t.dashboard.targetPriceHeader}</span>
+              <span className="text-center">{t.dashboard.lastAlertHeader}</span>
+              <span className="text-right">{t.dashboard.actionHeader}</span>
             </div>
 
             <div className="divide-y divide-slate-100">
@@ -636,15 +636,15 @@ function DashboardPage() {
                 ) : (
                   <div
                     key={item.id}
-                    className="py-3.5 px-4 flex items-center gap-4 hover:bg-slate-50/70 transition-colors rounded-lg"
+                    className="py-3.5 px-4 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1.15fr)_136px_112px_84px] items-center gap-4 hover:bg-slate-50/70 transition-colors rounded-lg"
                   >
-                    <div className="flex-1 flex flex-col min-w-0">
-                      <span className="text-sm font-semibold text-slate-900 truncate">
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-semibold text-slate-900 truncate" title={item.rawTerm}>
                         {item.rawTerm}
                       </span>
                     </div>
 
-                    <div className="w-64 lg:w-72 flex-shrink-0 text-left flex items-center gap-1.5 flex-wrap">
+                    <div className="min-w-0 text-left flex items-center gap-1.5 flex-wrap">
                       {item.negativeTokens.length > 0 ? (
                         item.negativeTokens.map((neg) => (
                           <span
@@ -661,13 +661,13 @@ function DashboardPage() {
                       )}
                     </div>
 
-                    <div className="w-36 flex-shrink-0 text-center">
+                    <div className="text-center">
                       <span className="text-sm font-semibold tabular-nums text-emerald-700">
                         {formatPrice(item.maxPrice)}
                       </span>
                     </div>
 
-                    <div className="w-36 flex-shrink-0 text-center text-xs">
+                    <div className="text-center text-xs">
                       {item.lastAlertAt ? (
                         <span className="text-slate-500 tabular-nums">
                           {formatDate(item.lastAlertAt)}
@@ -677,7 +677,7 @@ function DashboardPage() {
                       )}
                     </div>
 
-                    <div className="w-24 flex-shrink-0 flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => handleStartEdit(item)}

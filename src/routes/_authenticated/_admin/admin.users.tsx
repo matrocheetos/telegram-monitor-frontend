@@ -278,12 +278,12 @@ function AdminUsersPage() {
 
           {/* Desktop Table (>= md) */}
           <div className="hidden md:block">
-            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 flex items-center text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none mb-2">
-              <span className="w-56 text-left">{t.users.colUser}</span>
-              <span className="w-36 text-center">{t.users.colRole}</span>
-              <span className="flex-1 text-left hidden sm:inline-block">{t.users.colPublicChannel}</span>
-              <span className="w-40 text-center hidden md:inline-block">{t.users.colActiveTerms}</span>
-              <span className="w-52 text-right">{t.common.actionsAdmin}</span>
+            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 grid grid-cols-[minmax(0,1.05fr)_96px_minmax(0,1.25fr)_148px_140px] items-center gap-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none mb-2">
+              <span className="text-left">{t.users.colUser}</span>
+              <span className="text-center">{t.users.colRole}</span>
+              <span className="text-left">{t.users.colPublicChannel}</span>
+              <span className="text-center">{t.users.colActiveTerms}</span>
+              <span className="text-right">{t.common.actionsAdmin}</span>
             </div>
 
             <div className="divide-y divide-slate-100">
@@ -293,9 +293,9 @@ function AdminUsersPage() {
                 return (
                   <div
                     key={user.id}
-                    className="py-3.5 px-4 flex items-center hover:bg-slate-50/70 transition-colors rounded-lg gap-2"
+                    className="py-3.5 px-4 grid grid-cols-[minmax(0,1.05fr)_96px_minmax(0,1.25fr)_148px_140px] items-center hover:bg-slate-50/70 transition-colors rounded-lg gap-3"
                   >
-                    <div className="w-56 text-left min-w-0 pr-2">
+                    <div className="text-left min-w-0">
                       <span className="text-sm font-semibold text-slate-900 block truncate">
                         @{user.username}
                       </span>
@@ -304,7 +304,7 @@ function AdminUsersPage() {
                       </span>
                     </div>
 
-                    <div className="w-36 text-center">
+                    <div className="text-center">
                       <span
                         className={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ${
                           user.role === 'admin'
@@ -316,24 +316,27 @@ function AdminUsersPage() {
                       </span>
                     </div>
 
-                    <div className="flex-1 text-left hidden sm:block truncate">
-                      <span className="text-xs font-mono text-slate-600">
+                    <div className="text-left min-w-0 truncate">
+                      <span
+                        className="text-xs font-mono text-slate-600"
+                        title={user.normalizedNtfyTopic || user.ntfyTopic}
+                      >
                         {user.normalizedNtfyTopic || user.ntfyTopic}
                       </span>
                     </div>
 
-                    <div className="w-40 text-center hidden md:block">
+                    <div className="text-center">
                       <button
                         type="button"
                         onClick={() => setSelectedUserForTerms(user)}
                         aria-label={t.users.viewTermsAria(user.username, user.activeInterestsCount)}
-                        className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-800 border border-emerald-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
+                        className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-800 border border-emerald-300 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
                       >
                         {t.users.termsActiveCount(user.activeInterestsCount)}
                       </button>
                     </div>
 
-                    <div className="w-52 text-right flex items-center justify-end gap-2">
+                    <div className="text-right flex items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => handleOpenResetModal(user)}
