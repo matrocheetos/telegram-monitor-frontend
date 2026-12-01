@@ -262,6 +262,7 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
             negativeTokens: ['capa'],
             maxPrice: 2900,
             active: true,
+            lastAlertAt: null,
             createdAt: '2026-03-01T10:00:00Z',
           },
         ],

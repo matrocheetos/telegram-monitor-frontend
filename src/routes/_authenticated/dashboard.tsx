@@ -394,18 +394,17 @@ function DashboardPage() {
           </h2>
 
           {/* Mobile Card List (< md) */}
-          <div className="md:hidden divide-y divide-slate-100">
+          <div className="md:hidden flex flex-col gap-2.5">
             {data.interests.map((item) => (
-              <div key={item.id} className="py-3 flex flex-col gap-2">
+              <div
+                key={item.id}
+                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 flex flex-col gap-1.5"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-[13px] font-bold text-slate-900 truncate">
                     {item.rawTerm}
                   </span>
-                  <span
-                    className={`text-xs font-bold tabular-nums flex-shrink-0 ${
-                      item.maxPrice !== null ? 'text-emerald-700' : 'text-slate-500 font-normal'
-                    }`}
-                  >
+                  <span className="text-xs font-bold tabular-nums flex-shrink-0 text-emerald-700">
                     {formatPrice(item.maxPrice)}
                   </span>
                 </div>
@@ -424,14 +423,18 @@ function DashboardPage() {
                       ))}
                     </span>
                   ) : (
-                    <span className="text-slate-400">{t.dashboard.freeTokensSynonyms}</span>
+                    <span className="text-slate-500">{t.dashboard.freeTokensSynonyms}</span>
                   )}
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-slate-400 tabular-nums">
-                    {formatDate(item.createdAt)}
-                  </span>
+                  {item.lastAlertAt ? (
+                    <span className="text-[11px] text-slate-500 tabular-nums">
+                      {formatDate(item.lastAlertAt)}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-slate-400">{t.dashboard.noAlerts}</span>
+                  )}
                   <button
                     type="button"
                     onClick={() => handleDelete(item.id)}
@@ -499,8 +502,14 @@ function DashboardPage() {
                     </span>
                   </div>
 
-                  <div className="w-36 text-center hidden md:block text-xs text-slate-400 tabular-nums">
-                    {formatDate(item.createdAt)}
+                  <div className="w-36 text-center hidden md:block text-xs">
+                    {item.lastAlertAt ? (
+                      <span className="text-slate-500 tabular-nums">
+                        {formatDate(item.lastAlertAt)}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">{t.dashboard.noAlerts}</span>
+                    )}
                   </div>
 
                   <div className="w-20 text-right">

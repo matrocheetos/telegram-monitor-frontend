@@ -91,6 +91,7 @@ export interface I18nDictionary {
     rulesHeader: string
     targetPriceHeader: string
     lastAlertHeader: string
+    noAlerts: string
     actionHeader: string
     noLimit: string
     upTo: (price: string) => string

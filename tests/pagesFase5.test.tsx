@@ -273,12 +273,13 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
           negativeTokens: ['capa', 'pelicula'],
           maxPrice: 2500,
           active: true,
+          lastAlertAt: null,
           createdAt: '2026-11-10T00:00:00Z',
         },
       ],
     }
 
-    async function renderDashboard() {
+    async function renderDashboard(locale: 'pt-BR' | 'en-US' = 'pt-BR') {
       const rootRoute = createRootRoute()
       const dashboard = createRoute({
         getParentRoute: () => rootRoute,
@@ -295,7 +296,7 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
         router,
         ...render(
           <QueryClientProvider client={queryClient}>
-            <I18nProvider initialLocale="pt-BR">
+            <I18nProvider initialLocale={locale}>
               <RouterProvider router={router} />
             </I18nProvider>
           </QueryClientProvider>,
@@ -342,6 +343,7 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
         negativeTokens: ['ti', 'usada'],
         maxPrice: 1800,
         active: true,
+        lastAlertAt: null,
         createdAt: '2026-11-10T00:00:00Z',
       })
 
@@ -384,6 +386,64 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
       await waitFor(() => {
         expect(deleteSpy).toHaveBeenCalledWith(1)
       })
+    })
+
+    it('displays Sem Alertas when lastAlertAt is null and real date when lastAlertAt is present', async () => {
+      vi.spyOn(apiClient, 'getDashboard').mockResolvedValueOnce({
+        ...mockDashboardData,
+        interests: [
+          {
+            id: 1,
+            rawTerm: 'mario kart world',
+            positiveTokens: ['mario', 'kart', 'world'],
+            negativeTokens: [],
+            maxPrice: 350,
+            active: true,
+            lastAlertAt: '2026-11-30T14:22:00Z',
+            createdAt: '2026-11-01T08:00:00Z',
+          },
+          {
+            id: 2,
+            rawTerm: 'samsung galaxy s25 ultra',
+            positiveTokens: ['samsung', 'galaxy', 's25', 'ultra'],
+            negativeTokens: [],
+            maxPrice: 4200,
+            active: true,
+            lastAlertAt: null,
+            createdAt: '2026-11-02T09:15:00Z',
+          },
+        ],
+      })
+
+      await renderDashboard('pt-BR')
+
+      expect(await screen.findByText('AÇÕES')).toBeInTheDocument()
+      expect(screen.getAllByText('Sem Alertas')).toHaveLength(2)
+      expect(screen.queryByText(/02\/11/)).not.toBeInTheDocument()
+      expect(screen.getAllByText(/30\/11/).length).toBeGreaterThanOrEqual(2)
+    })
+
+    it('displays No Alerts and ACTIONS in en-US when lastAlertAt is null', async () => {
+      vi.spyOn(apiClient, 'getDashboard').mockResolvedValueOnce({
+        ...mockDashboardData,
+        interests: [
+          {
+            id: 2,
+            rawTerm: 'soundcore select 4 go',
+            positiveTokens: ['soundcore', 'select', '4', 'go'],
+            negativeTokens: [],
+            maxPrice: null,
+            active: true,
+            lastAlertAt: null,
+            createdAt: '2026-11-02T09:15:00Z',
+          },
+        ],
+      })
+
+      await renderDashboard('en-US')
+
+      expect(await screen.findByText('ACTIONS')).toBeInTheDocument()
+      expect(screen.getAllByText('No Alerts')).toHaveLength(2)
     })
   })
 

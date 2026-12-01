@@ -45,6 +45,7 @@ export interface UserInterestDTO {
   negativeTokens: string[]
   maxPrice: number | null
   active: boolean
+  lastAlertAt: string | null
   createdAt: string
 }
 

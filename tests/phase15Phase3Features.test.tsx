@@ -187,6 +187,7 @@ describe('Fase 15 (Task 15.1): Phase 3 End-to-End Component & Integration Tests'
             negativeTokens: [],
             maxPrice: 350,
             active: true,
+            lastAlertAt: '2026-11-30T14:22:00Z',
             createdAt: '2026-11-10T12:00:00Z',
           },
           {
@@ -196,6 +197,7 @@ describe('Fase 15 (Task 15.1): Phase 3 End-to-End Component & Integration Tests'
             negativeTokens: ['capa'],
             maxPrice: null,
             active: true,
+            lastAlertAt: null,
             createdAt: '2026-11-10T12:00:00Z',
           },
         ],
@@ -324,6 +326,7 @@ describe('Fase 15 (Task 15.1): Phase 3 End-to-End Component & Integration Tests'
         negativeTokens: [],
         maxPrice: 350,
         active: true,
+        lastAlertAt: null,
         createdAt: '2026-11-10T12:00:00Z',
       },
       {
@@ -333,6 +336,7 @@ describe('Fase 15 (Task 15.1): Phase 3 End-to-End Component & Integration Tests'
         negativeTokens: ['capa', 'pelicula'],
         maxPrice: 2900,
         active: true,
+        lastAlertAt: null,
         createdAt: '2026-11-11T12:00:00Z',
       },
     ]

@@ -34,6 +34,7 @@ describe('Fase 9: Ntfy Cards (Copy Topic + SVG i) and NtfyInfoModal', () => {
         negativeTokens: ['lite'],
         maxPrice: 2000,
         active: true,
+        lastAlertAt: null,
         createdAt: '2026-03-01T10:00:00Z',
       },
     ],
