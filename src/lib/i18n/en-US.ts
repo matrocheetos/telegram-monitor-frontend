@@ -18,6 +18,7 @@ export const enUS: I18nDictionary = {
     copyCoupon: 'Copy Coupon',
     topicCopied: 'Topic Copied!',
     openStore: 'Open Store ↗',
+    edit: 'Edit',
     remove: 'Remove',
     save: 'Save',
     saveChanges: 'Save Changes',

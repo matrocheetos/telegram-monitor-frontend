@@ -1,28 +1,57 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import type { FormEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
   dashboardQueries,
   useAddInterestMutation,
+  useUpdateInterestMutation,
   useDeleteInterestMutation,
 } from '../../lib/api/queries'
 import { PageHeader } from '../../components/layout/PageHeader'
+import { EditIcon, TrashIcon } from '../../components/ui/ActionIcons'
 import { CopyButton } from '../../components/ui/CopyButton'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { NtfyInfoModal } from '../../components/ui/NtfyInfoModal'
+import {
+  InterestInlineEditCard,
+  InterestInlineEditRow,
+} from '../../components/dashboard/InterestInlineEdit'
 import { useI18n } from '../../lib/i18n'
 import { ApiError } from '../../lib/api/client'
+import type { UserInterestDTO } from '../../lib/api/types'
 
 export const Route = createFileRoute('/_authenticated/dashboard')({
   component: DashboardPage,
 })
+
+function parsePriceInput(raw: string): number | null | 'invalid' {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+
+  const normalized = /^\d{1,3}(\.\d{3})*(,\d+)?$/.test(trimmed)
+    ? trimmed.replace(/\./g, '').replace(',', '.')
+    : trimmed.replace(',', '.')
+
+  const val = Number(normalized)
+  if (!Number.isFinite(val) || val <= 0) {
+    return 'invalid'
+  }
+  return Math.round(val * 100) / 100
+}
+
+function formatPriceForInput(maxPrice: number | null, locale: string): string {
+  if (maxPrice === null) return ''
+  const fixed = maxPrice.toFixed(2)
+  return locale === 'pt-BR' ? fixed.replace('.', ',') : fixed
+}
 
 function DashboardPage() {
   const { t, locale } = useI18n()
   const { data, isLoading, error } = useQuery(dashboardQueries.data())
 
   const addInterestMutation = useAddInterestMutation()
+  const updateInterestMutation = useUpdateInterestMutation()
   const deleteInterestMutation = useDeleteInterestMutation()
 
   const [term, setTerm] = useState('')
@@ -31,8 +60,39 @@ function DashboardPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [infoModalVariant, setInfoModalVariant] = useState<'product' | 'coupon' | null>(null)
 
+  const [editingInterestId, setEditingInterestId] = useState<number | null>(null)
+  const [editTerm, setEditTerm] = useState('')
+  const [editExcludedTerms, setEditExcludedTerms] = useState('')
+  const [editMaxPriceInput, setEditMaxPriceInput] = useState('')
+  const [editError, setEditError] = useState<string | null>(null)
+
   const termInputRef = useRef<HTMLInputElement>(null)
   const maxPriceInputRef = useRef<HTMLInputElement>(null)
+  const desktopEditTermRef = useRef<HTMLInputElement>(null)
+  const desktopEditPriceRef = useRef<HTMLInputElement>(null)
+  const mobileEditTermRef = useRef<HTMLInputElement>(null)
+  const mobileEditPriceRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (editingInterestId === null) return
+
+    const focusTarget =
+      desktopEditTermRef.current && desktopEditTermRef.current.offsetParent !== null
+        ? desktopEditTermRef.current
+        : mobileEditTermRef.current && mobileEditTermRef.current.offsetParent !== null
+          ? mobileEditTermRef.current
+          : desktopEditTermRef.current ?? mobileEditTermRef.current
+    focusTarget?.focus()
+
+    const handleGlobalEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEditingInterestId(null)
+        setEditError(null)
+      }
+    }
+    window.addEventListener('keydown', handleGlobalEscape)
+    return () => window.removeEventListener('keydown', handleGlobalEscape)
+  }, [editingInterestId])
 
   const username = data?.userTopic ? data.userTopic.split('/').pop() || 'user' : 'user'
   const userNormalizedTopic =
@@ -60,16 +120,11 @@ function DashboardPage() {
       return
     }
 
-    let parsedMaxPrice: number | null = null
-    if (maxPriceInput.trim()) {
-      const normalizedPrice = maxPriceInput.replace(',', '.').trim()
-      const val = parseFloat(normalizedPrice)
-      if (isNaN(val) || val <= 0) {
-        setFormError(t.apiErrors.unprocessable)
-        maxPriceInputRef.current?.focus()
-        return
-      }
-      parsedMaxPrice = Math.round(val * 100) / 100
+    const parsedMaxPrice = parsePriceInput(maxPriceInput)
+    if (parsedMaxPrice === 'invalid') {
+      setFormError(t.apiErrors.unprocessable)
+      maxPriceInputRef.current?.focus()
+      return
     }
 
     const trimmedExclusions = excludedTerms.trim()
@@ -90,7 +145,71 @@ function DashboardPage() {
     )
   }
 
+  const handleStartEdit = (item: UserInterestDTO) => {
+    setEditingInterestId(item.id)
+    setEditTerm(item.rawTerm)
+    setEditExcludedTerms(item.negativeTokens.join(', '))
+    setEditMaxPriceInput(formatPriceForInput(item.maxPrice, locale))
+    setEditError(null)
+  }
+
+  const handleCancelEdit = () => {
+    setEditingInterestId(null)
+    setEditError(null)
+  }
+
+  const handleSaveEdit = (e: FormEvent, id: number) => {
+    e.preventDefault()
+    setEditError(null)
+
+    const trimmedTerm = editTerm.trim()
+    if (!trimmedTerm) {
+      setEditError(t.apiErrors.unprocessable)
+      const target =
+        desktopEditTermRef.current && desktopEditTermRef.current.offsetParent !== null
+          ? desktopEditTermRef.current
+          : mobileEditTermRef.current ?? desktopEditTermRef.current
+      target?.focus()
+      return
+    }
+
+    const parsedMaxPrice = parsePriceInput(editMaxPriceInput)
+    if (parsedMaxPrice === 'invalid') {
+      setEditError(t.apiErrors.unprocessable)
+      const target =
+        desktopEditPriceRef.current && desktopEditPriceRef.current.offsetParent !== null
+          ? desktopEditPriceRef.current
+          : mobileEditPriceRef.current ?? desktopEditPriceRef.current
+      target?.focus()
+      return
+    }
+
+    updateInterestMutation.mutate(
+      {
+        id,
+        data: {
+          term: trimmedTerm,
+          excludedTerms: editExcludedTerms.trim(),
+          maxPrice: parsedMaxPrice,
+        },
+      },
+      {
+        onSuccess: () => {
+          setEditingInterestId(null)
+          setEditError(null)
+        },
+        onError: (err) => {
+          setEditError(err instanceof ApiError ? err.message : t.apiErrors.genericError)
+        },
+      },
+    )
+  }
+
   const handleDelete = (id: number) => {
+    if (editingInterestId === id) {
+      setEditingInterestId(null)
+      setEditError(null)
+    }
     deleteInterestMutation.mutate(id)
   }
 
@@ -395,135 +514,194 @@ function DashboardPage() {
 
           {/* Mobile Card List (< md) */}
           <div className="md:hidden flex flex-col gap-2.5">
-            {data.interests.map((item) => (
-              <div
-                key={item.id}
-                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 flex flex-col gap-1.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-[13px] font-bold text-slate-900 truncate">
-                    {item.rawTerm}
-                  </span>
-                  <span className="text-xs font-bold tabular-nums flex-shrink-0 text-emerald-700">
-                    {formatPrice(item.maxPrice)}
-                  </span>
-                </div>
-
-                <div className="text-[11px] text-slate-500">
-                  {item.negativeTokens.length > 0 ? (
-                    <span className="flex items-center gap-1 flex-wrap">
-                      <span className="font-medium text-slate-600">{t.dashboard.exclusionLabel}</span>
-                      {item.negativeTokens.map((neg) => (
-                        <span
-                          key={neg}
-                          className="bg-red-50 border border-red-200 text-red-700 text-[10px] font-medium px-1.5 py-0.5 rounded"
-                        >
-                          -{neg}
-                        </span>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="text-slate-500">{t.dashboard.freeTokensSynonyms}</span>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between pt-1">
-                  {item.lastAlertAt ? (
-                    <span className="text-[11px] text-slate-500 tabular-nums">
-                      {formatDate(item.lastAlertAt)}
-                    </span>
-                  ) : (
-                    <span className="text-[11px] text-slate-400">{t.dashboard.noAlerts}</span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item.id)}
-                    disabled={deleteInterestMutation.isPending}
-                    className="h-9 px-3 bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 text-xs font-semibold rounded-lg flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-                  >
-                    {t.common.remove}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Desktop Table (>= md) */}
-          <div className="hidden md:block">
-            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 mb-2 flex items-center text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
-              <span className="flex-1">{t.dashboard.termHeader}</span>
-              <span className="w-72 text-left hidden sm:inline-block">{t.dashboard.rulesHeader}</span>
-              <span className="w-36 text-center">{t.dashboard.targetPriceHeader}</span>
-              <span className="w-36 text-center hidden md:inline-block">{t.dashboard.lastAlertHeader}</span>
-              <span className="w-20 text-right">{t.dashboard.actionHeader}</span>
-            </div>
-
-            <div className="divide-y divide-slate-100">
-              {data.interests.map((item) => (
+            {data.interests.map((item) =>
+              editingInterestId === item.id ? (
+                <InterestInlineEditCard
+                  key={item.id}
+                  interest={item}
+                  term={editTerm}
+                  excludedTerms={editExcludedTerms}
+                  maxPriceInput={editMaxPriceInput}
+                  error={editError}
+                  isPending={updateInterestMutation.isPending}
+                  formattedLastAlert={item.lastAlertAt ? formatDate(item.lastAlertAt) : null}
+                  termInputRef={mobileEditTermRef}
+                  maxPriceInputRef={mobileEditPriceRef}
+                  onTermChange={setEditTerm}
+                  onExcludedTermsChange={setEditExcludedTerms}
+                  onMaxPriceChange={setEditMaxPriceInput}
+                  onSubmit={(e) => handleSaveEdit(e, item.id)}
+                  onCancel={handleCancelEdit}
+                />
+              ) : (
                 <div
                   key={item.id}
-                  className="py-3.5 px-4 flex items-center hover:bg-slate-50/70 transition-colors rounded-lg"
+                  className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 flex flex-col gap-1.5"
                 >
-                  <div className="flex-1 flex flex-col pr-4 min-w-0">
-                    <span className="text-sm font-semibold text-slate-900 truncate">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[13px] font-bold text-slate-900 truncate">
                       {item.rawTerm}
                     </span>
-                    {item.negativeTokens.length > 0 && (
-                      <span className="text-xs text-slate-500 sm:hidden">
-                        {item.negativeTokens.map((t) => `-${t}`).join(' ')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="w-72 text-left hidden sm:flex items-center gap-1.5 flex-wrap">
-                    {item.negativeTokens.length > 0 ? (
-                      item.negativeTokens.map((neg) => (
-                        <span
-                          key={neg}
-                          className="bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium px-2 py-0.5 rounded-md"
-                        >
-                          -{neg}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-xs text-slate-500 font-normal">
-                        {t.dashboard.freeTokensSynonyms}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="w-36 text-center">
-                    <span
-                      className={`text-sm font-semibold tabular-nums ${
-                        item.maxPrice !== null ? 'text-emerald-700 font-bold' : 'text-slate-500 font-normal'
-                      }`}
-                    >
+                    <span className="text-xs font-bold tabular-nums flex-shrink-0 text-emerald-700">
                       {formatPrice(item.maxPrice)}
                     </span>
                   </div>
 
-                  <div className="w-36 text-center hidden md:block text-xs">
-                    {item.lastAlertAt ? (
-                      <span className="text-slate-500 tabular-nums">
-                        {formatDate(item.lastAlertAt)}
+                  <div className="text-[11px] text-slate-500">
+                    {item.negativeTokens.length > 0 ? (
+                      <span className="flex items-center gap-1 flex-wrap">
+                        <span className="font-medium text-slate-600">
+                          {t.dashboard.exclusionLabel}
+                        </span>
+                        {item.negativeTokens.map((neg) => (
+                          <span
+                            key={neg}
+                            className="bg-red-50 border border-red-200 text-red-700 text-[10px] font-medium px-1.5 py-0.5 rounded"
+                          >
+                            -{neg}
+                          </span>
+                        ))}
                       </span>
                     ) : (
-                      <span className="text-slate-400">{t.dashboard.noAlerts}</span>
+                      <span className="text-slate-500">{t.dashboard.freeTokensSynonyms}</span>
                     )}
                   </div>
 
-                  <div className="w-20 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item.id)}
-                      disabled={deleteInterestMutation.isPending}
-                      className="text-xs font-semibold text-red-600 hover:text-red-700 hover:underline cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1 rounded-xs"
-                    >
-                      {t.common.remove}
-                    </button>
+                  <div className="flex items-center justify-between pt-1">
+                    {item.lastAlertAt ? (
+                      <span className="text-[11px] text-slate-500 tabular-nums">
+                        {formatDate(item.lastAlertAt)}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-slate-400">{t.dashboard.noAlerts}</span>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleStartEdit(item)}
+                        disabled={deleteInterestMutation.isPending}
+                        aria-label={t.common.edit}
+                        title={t.common.edit}
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                      >
+                        <EditIcon />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id)}
+                        disabled={deleteInterestMutation.isPending}
+                        aria-label={t.common.remove}
+                        title={t.common.remove}
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              ))}
+              ),
+            )}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden md:block">
+            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 mb-2 flex items-center gap-4 text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
+              <span className="flex-1 min-w-0">{t.dashboard.termHeader}</span>
+              <span className="w-64 lg:w-72 flex-shrink-0 text-left">{t.dashboard.rulesHeader}</span>
+              <span className="w-36 flex-shrink-0 text-center">{t.dashboard.targetPriceHeader}</span>
+              <span className="w-36 flex-shrink-0 text-center">{t.dashboard.lastAlertHeader}</span>
+              <span className="w-24 flex-shrink-0 text-right">{t.dashboard.actionHeader}</span>
+            </div>
+
+            <div className="divide-y divide-slate-100">
+              {data.interests.map((item) =>
+                editingInterestId === item.id ? (
+                  <InterestInlineEditRow
+                    key={item.id}
+                    interest={item}
+                    term={editTerm}
+                    excludedTerms={editExcludedTerms}
+                    maxPriceInput={editMaxPriceInput}
+                    error={editError}
+                    isPending={updateInterestMutation.isPending}
+                    formattedLastAlert={item.lastAlertAt ? formatDate(item.lastAlertAt) : null}
+                    termInputRef={desktopEditTermRef}
+                    maxPriceInputRef={desktopEditPriceRef}
+                    onTermChange={setEditTerm}
+                    onExcludedTermsChange={setEditExcludedTerms}
+                    onMaxPriceChange={setEditMaxPriceInput}
+                    onSubmit={(e) => handleSaveEdit(e, item.id)}
+                    onCancel={handleCancelEdit}
+                  />
+                ) : (
+                  <div
+                    key={item.id}
+                    className="py-3.5 px-4 flex items-center gap-4 hover:bg-slate-50/70 transition-colors rounded-lg"
+                  >
+                    <div className="flex-1 flex flex-col min-w-0">
+                      <span className="text-sm font-semibold text-slate-900 truncate">
+                        {item.rawTerm}
+                      </span>
+                    </div>
+
+                    <div className="w-64 lg:w-72 flex-shrink-0 text-left flex items-center gap-1.5 flex-wrap">
+                      {item.negativeTokens.length > 0 ? (
+                        item.negativeTokens.map((neg) => (
+                          <span
+                            key={neg}
+                            className="bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium px-2 py-0.5 rounded-md"
+                          >
+                            -{neg}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-xs text-slate-500 font-normal">
+                          {t.dashboard.freeTokensSynonyms}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="w-36 flex-shrink-0 text-center">
+                      <span className="text-sm font-semibold tabular-nums text-emerald-700">
+                        {formatPrice(item.maxPrice)}
+                      </span>
+                    </div>
+
+                    <div className="w-36 flex-shrink-0 text-center text-xs">
+                      {item.lastAlertAt ? (
+                        <span className="text-slate-500 tabular-nums">
+                          {formatDate(item.lastAlertAt)}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">{t.dashboard.noAlerts}</span>
+                      )}
+                    </div>
+
+                    <div className="w-24 flex-shrink-0 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleStartEdit(item)}
+                        disabled={deleteInterestMutation.isPending}
+                        aria-label={t.common.edit}
+                        title={t.common.edit}
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                      >
+                        <EditIcon />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id)}
+                        disabled={deleteInterestMutation.isPending}
+                        aria-label={t.common.remove}
+                        title={t.common.remove}
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
+                  </div>
+                ),
+              )}
             </div>
           </div>
         </div>

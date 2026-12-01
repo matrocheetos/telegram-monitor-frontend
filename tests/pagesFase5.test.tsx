@@ -319,7 +319,14 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
       expect(screen.getAllByText('-capa')[0]).toBeInTheDocument()
       expect(screen.getAllByText('-pelicula')[0]).toBeInTheDocument()
       expect(screen.getAllByText('Até R$ 2.500,00')[0]).toBeInTheDocument()
-      expect(screen.getAllByRole('button', { name: 'Remover' })[0]).toBeInTheDocument()
+      const removeBtns = screen.getAllByRole('button', { name: 'Remover' })
+      expect(removeBtns[0]).toBeInTheDocument()
+      expect(removeBtns[0].querySelector('svg')).not.toBeNull()
+      expect(removeBtns[0].textContent).toBe('')
+      const editBtns = screen.getAllByRole('button', { name: 'Editar' })
+      expect(editBtns[0]).toBeInTheDocument()
+      expect(editBtns[0].querySelector('svg')).not.toBeNull()
+      expect(editBtns[0].textContent).toBe('')
     })
 
     it('renders EmptyState when interests array is empty', async () => {

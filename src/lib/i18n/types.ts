@@ -18,6 +18,7 @@ export interface I18nDictionary {
     copyCoupon: string
     topicCopied: string
     openStore: string
+    edit: string
     remove: string
     save: string
     saveChanges: string

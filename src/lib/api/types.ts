@@ -55,6 +55,12 @@ export interface CreateInterestRequest {
   maxPrice: number | null
 }
 
+export interface UpdateInterestRequest {
+  term: string
+  excludedTerms?: string
+  maxPrice: number | null
+}
+
 export interface DashboardResponse {
   activeChannelsCount: number
   ntfyBaseUrl?: string

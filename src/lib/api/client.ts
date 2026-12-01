@@ -7,6 +7,7 @@ import {
   type LoginResponse,
   type DashboardResponse,
   type CreateInterestRequest,
+  type UpdateInterestRequest,
   type UserInterestDTO,
   type OffersResponse,
   type TelegramStatusResponse,
@@ -181,6 +182,13 @@ export const apiClient = {
   async addInterest(data: CreateInterestRequest): Promise<UserInterestDTO> {
     return request<UserInterestDTO>('/api/v1/interests', {
       method: 'POST',
+      body: JSON.stringify(data),
+    })
+  },
+
+  async updateInterest(id: number, data: UpdateInterestRequest): Promise<UserInterestDTO> {
+    return request<UserInterestDTO>(`/api/v1/interests/${id}`, {
+      method: 'PUT',
       body: JSON.stringify(data),
     })
   },

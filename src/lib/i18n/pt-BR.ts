@@ -18,6 +18,7 @@ export const ptBR: I18nDictionary = {
     copyCoupon: 'Copiar Cupom',
     topicCopied: 'Tópico Copiado!',
     openStore: 'Abrir Loja ↗',
+    edit: 'Editar',
     remove: 'Remover',
     save: 'Salvar',
     saveChanges: 'Salvar Alterações',

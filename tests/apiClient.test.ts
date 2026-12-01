@@ -253,4 +253,46 @@ describe('ApiClient', () => {
     expect(session.csrfToken).toBe('post-setup-rotated-csrf')
     expect(getCsrfToken()).toBe('post-setup-rotated-csrf')
   })
+
+  it('sends PUT /api/v1/interests/{id} with CSRF token, credentials, and payload including maxPrice null', async () => {
+    setCsrfToken('edit-csrf-token')
+
+    const updatedInterest = {
+      id: 7,
+      rawTerm: 'switch 2',
+      positiveTokens: ['switch', '2'],
+      negativeTokens: [],
+      maxPrice: null,
+      active: true,
+      lastAlertAt: null,
+      createdAt: '2026-11-10T00:00:00Z',
+    }
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(updatedInterest), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await apiClient.updateInterest(7, {
+      term: 'switch 2',
+      excludedTerms: '',
+      maxPrice: null,
+    })
+
+    expect(res).toEqual(updatedInterest)
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/v1/interests/7')
+    expect(init.method).toBe('PUT')
+    expect(init.credentials).toBe('include')
+    expect(init.headers.get('X-CSRF-Token')).toBe('edit-csrf-token')
+    expect(init.headers.get('Content-Type')).toBe('application/json')
+    expect(JSON.parse(init.body)).toEqual({
+      term: 'switch 2',
+      excludedTerms: '',
+      maxPrice: null,
+    })
+  })
 })

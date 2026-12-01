@@ -4,7 +4,9 @@ import type {
   SessionResponse,
   SetupRequest,
   LoginRequest,
+  DashboardResponse,
   CreateInterestRequest,
+  UpdateInterestRequest,
   TelegramSendCodeRequest,
   TelegramVerifyRequest,
   UpdateChannelsRequest,
@@ -80,6 +82,26 @@ export function useAddInterestMutation() {
     mutationFn: (data: CreateInterestRequest) => apiClient.addInterest(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+    },
+  })
+}
+
+export function useUpdateInterestMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdateInterestRequest }) =>
+      apiClient.updateInterest(id, data),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<DashboardResponse>(['dashboard'], (current) => {
+        if (!current) return current
+        return {
+          ...current,
+          interests: current.interests.map((item) => (item.id === updated.id ? updated : item)),
+        }
+      })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['interests'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
     },
   })
