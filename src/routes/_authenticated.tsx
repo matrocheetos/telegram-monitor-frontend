@@ -79,55 +79,57 @@ function AuthenticatedLayout() {
       </div>
 
       {/* Mobile App Header (< 1024px, 56px height) */}
-      <header className="lg:hidden h-14 bg-slate-900 border-b border-slate-700/80 px-4 flex items-center justify-between sticky top-0 z-30 flex-shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => setIsDrawerOpen(true)}
-            className="w-10 h-10 rounded-lg bg-[#1e293b] hover:bg-slate-800 border border-[#334155] text-white flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900"
-            aria-label={t.aria.mobileMenuButton}
-          >
-            <svg
-              className="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
+      <header className="lg:hidden bg-slate-900 border-b border-slate-700/80 px-4 sticky top-0 z-30 flex-shrink-0 pt-safe">
+        <div className="h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(true)}
+              className="w-10 h-10 rounded-lg bg-[#1e293b] hover:bg-slate-800 border border-[#334155] text-white flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900"
+              aria-label={t.aria.mobileMenuButton}
             >
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
+              <svg
+                className="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
 
-          <img
-            src="/logo-icon.png"
-            alt=""
-            width={28}
-            height={28}
-            className="w-7 h-7 object-contain flex-shrink-0 select-none"
-          />
+            <img
+              src="/logo-icon.png"
+              alt=""
+              width={28}
+              height={28}
+              className="w-7 h-7 object-contain flex-shrink-0 select-none"
+            />
 
-          <div className="flex flex-col min-w-0">
-            <span className="text-[13px] font-bold text-white tracking-wider uppercase select-none truncate leading-tight">
-              {t.common.appName}
-            </span>
-            <span className="text-[10px] text-slate-400 select-none truncate leading-tight mt-0.5">
-              {controlCenterLabel}
-            </span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-[13px] font-bold text-white tracking-wider uppercase select-none truncate leading-tight">
+                {t.common.appName}
+              </span>
+              <span className="text-[10px] text-slate-400 select-none truncate leading-tight mt-0.5">
+                {controlCenterLabel}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div className="bg-[#1e293b] border border-[#334155] rounded-lg px-2.5 py-1.5 flex items-center shadow-xs flex-shrink-0">
-          <LanguageSwitcher variant="dark" />
+          <div className="bg-[#1e293b] border border-[#334155] rounded-lg px-2.5 py-1.5 flex items-center shadow-xs flex-shrink-0">
+            <LanguageSwitcher variant="dark" />
+          </div>
         </div>
       </header>
 
       {/* Mobile Navigation Bar (< 1024px, 44px height) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="lg:hidden h-11 bg-[#1e293b] border-b border-slate-700/80 px-3 flex items-center gap-2 sticky top-14 z-20 flex-shrink-0"
+        className="lg:hidden h-11 bg-[#1e293b] border-b border-slate-700/80 px-3 flex items-center gap-2 sticky top-mobile-nav z-20 flex-shrink-0"
       >
         <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain no-scrollbar py-1">
           {mobilePills.map((pill) => (
@@ -188,7 +190,7 @@ function AuthenticatedLayout() {
           />
 
           {/* Drawer content */}
-          <div className="fixed top-0 bottom-0 left-0 w-80 max-w-[90vw] bg-slate-900 z-50 shadow-2xl overflow-y-auto overscroll-contain">
+          <div className="fixed top-0 bottom-0 left-0 w-80 max-w-[90vw] bg-slate-900 z-50 shadow-2xl overflow-y-auto overscroll-contain pt-safe pb-safe">
             <AppSidebar
               username={username}
               role={role}

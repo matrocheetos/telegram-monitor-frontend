@@ -12,7 +12,7 @@ export function AuthTopBar({ brandLabel, isInitialSetup = false }: AuthTopBarPro
   const displayBrand = brandLabel ?? (isInitialSetup ? t.common.initialSetupBrand : t.common.appName)
 
   return (
-    <header className="w-full bg-slate-900 border-b border-slate-800/80">
+    <header className="w-full bg-slate-900 border-b border-slate-800/80 pt-safe">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
