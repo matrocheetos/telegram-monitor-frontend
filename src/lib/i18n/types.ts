@@ -240,4 +240,18 @@ export interface I18nDictionary {
     alsoAvailableProduct: (topic: string) => string
     doneBtn: string
   }
+  pwa: {
+    updateTitle: string
+    updateDescription: string
+    updateAction: string
+    updateLater: string
+    installButton: string
+    installButtonAria: string
+    iosModalBadge: string
+    iosModalTitle: string
+    iosStep1: string
+    iosStep2: string
+    iosStep3: string
+    iosModalDone: string
+  }
 }

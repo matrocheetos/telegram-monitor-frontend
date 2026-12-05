@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import { useI18n } from '../../lib/i18n'
 import { useLogoutMutation } from '../../lib/api/queries'
+import { usePwaInstall } from '../../lib/pwa/usePwaInstall'
+import { PwaIosInstallModal } from '../ui/PwaIosInstallModal'
 
 interface AppSidebarProps {
   username: string
@@ -14,6 +17,15 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
   const { t } = useI18n()
   const router = useRouter()
   const logoutMutation = useLogoutMutation()
+  const { canInstall, isInstalled, triggerInstall } = usePwaInstall()
+  const [isIosInstallModalOpen, setIsIosInstallModalOpen] = useState(false)
+
+  const handleInstallClick = async () => {
+    const outcome = await triggerInstall()
+    if (outcome === 'ios') {
+      setIsIosInstallModalOpen(true)
+    }
+  }
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -109,6 +121,33 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
           </span>
         </div>
 
+        {canInstall && !isInstalled && (
+          <button
+            type="button"
+            onClick={() => {
+              void handleInstallClick()
+            }}
+            aria-label={t.pwa.installButtonAria}
+            className="h-10 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 border border-slate-600/80 text-slate-100 rounded-md px-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer w-full touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+          >
+            <svg
+              className="w-4 h-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>{t.pwa.installButton}</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={handleLogout}
@@ -118,6 +157,11 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
           {t.common.logout}
         </button>
       </div>
+
+      <PwaIosInstallModal
+        isOpen={isIosInstallModalOpen}
+        onClose={() => setIsIosInstallModalOpen(false)}
+      />
     </aside>
   )
 }

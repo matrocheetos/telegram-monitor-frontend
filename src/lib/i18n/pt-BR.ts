@@ -246,4 +246,18 @@ export const ptBR: I18nDictionary = {
     alsoAvailableProduct: (topic: string) => `Também disponível: ${topic} (Produtos)`,
     doneBtn: 'Entendi',
   },
+  pwa: {
+    updateTitle: 'Nova versão disponível',
+    updateDescription: 'Atualize para carregar as melhorias mais recentes.',
+    updateAction: 'Atualizar',
+    updateLater: 'Agora não',
+    installButton: 'Instalar App',
+    installButtonAria: 'Instalar aplicativo no dispositivo',
+    iosModalBadge: 'INSTALAÇÃO NO IOS / IPADOS',
+    iosModalTitle: 'Instalar no iPhone / iPad',
+    iosStep1: 'Toque no botão Compartilhar na barra inferior do Safari.',
+    iosStep2: 'Role as opções e toque em "Adicionar à Tela de Início".',
+    iosStep3: 'Confirme tocando em "Adicionar" no canto superior direito.',
+    iosModalDone: 'Entendi',
+  },
 }

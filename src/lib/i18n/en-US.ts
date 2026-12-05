@@ -246,4 +246,18 @@ export const enUS: I18nDictionary = {
     alsoAvailableProduct: (topic: string) => `Also available: ${topic} (Products)`,
     doneBtn: 'Got it',
   },
+  pwa: {
+    updateTitle: 'New version available',
+    updateDescription: 'Reload to load the latest improvements.',
+    updateAction: 'Reload',
+    updateLater: 'Later',
+    installButton: 'Install App',
+    installButtonAria: 'Install application on device',
+    iosModalBadge: 'IOS / IPADOS INSTALLATION',
+    iosModalTitle: 'Install on iPhone / iPad',
+    iosStep1: 'Tap the Share button in Safari’s bottom bar.',
+    iosStep2: 'Scroll down and tap "Add to Home Screen".',
+    iosStep3: 'Confirm by tapping "Add" in the top-right corner.',
+    iosModalDone: 'Got it',
+  },
 }
