@@ -296,6 +296,7 @@ describe('Fase 20–22: PWA Update Prompt, Install Flow, and i18n', () => {
       await waitFor(() => {
         expect(screen.getByRole('dialog')).toBeInTheDocument()
       })
+      expect(screen.getByRole('dialog')).toHaveClass('lg:hidden')
       expect(screen.getByText('Instalar no iPhone / iPad')).toBeInTheDocument()
       expect(
         screen.getByText('Toque no botão Compartilhar na barra inferior do Safari.'),
@@ -310,6 +311,93 @@ describe('Fase 20–22: PWA Update Prompt, Install Flow, and i18n', () => {
       })
 
       fireEvent.click(screen.getByRole('button', { name: 'Entendi' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('never shows the iOS install modal trigger on desktop viewports (>= 1024px)', async () => {
+      Object.defineProperty(window, 'matchMedia', {
+        value: vi.fn().mockImplementation((query: string) => ({
+          matches: query === '(min-width: 1024px)',
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+        configurable: true,
+        writable: true,
+      })
+
+      Object.defineProperty(window.navigator, 'userAgent', {
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
+        configurable: true,
+      })
+      Object.defineProperty(window.navigator, 'maxTouchPoints', {
+        value: 5,
+        configurable: true,
+      })
+
+      await renderSidebar('pt-BR')
+
+      expect(
+        screen.queryByRole('button', { name: 'Instalar aplicativo no dispositivo' }),
+      ).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('never opens the iOS install modal on Android browsers (with or without beforeinstallprompt)', async () => {
+      Object.defineProperty(window.navigator, 'userAgent', {
+        value:
+          'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
+        configurable: true,
+      })
+
+      await renderSidebar('pt-BR')
+
+      expect(
+        screen.queryByRole('button', { name: 'Instalar aplicativo no dispositivo' }),
+      ).not.toBeInTheDocument()
+
+      const promptSpy = vi.fn().mockResolvedValue(undefined)
+      const promptEvent = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
+        platforms: string[]
+        userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+        prompt: () => Promise<void>
+      }
+      promptEvent.platforms = ['web']
+      promptEvent.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' })
+      promptEvent.prompt = promptSpy
+
+      act(() => {
+        window.dispatchEvent(promptEvent)
+      })
+
+      const installBtn = await screen.findByRole('button', {
+        name: 'Instalar aplicativo no dispositivo',
+      })
+      fireEvent.click(installBtn)
+
+      await waitFor(() => {
+        expect(promptSpy).toHaveBeenCalledTimes(1)
+      })
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('never classifies hybrid Android + iPhone user agents as iOS Safari', async () => {
+      Object.defineProperty(window.navigator, 'userAgent', {
+        value:
+          'Mozilla/5.0 (Linux; Android 14; iPhone) AppleWebKit/605.1.15 Mobile Safari/604.1',
+        configurable: true,
+      })
+
+      await renderSidebar('pt-BR')
+
+      expect(
+        screen.queryByRole('button', { name: 'Instalar aplicativo no dispositivo' }),
+      ).not.toBeInTheDocument()
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })

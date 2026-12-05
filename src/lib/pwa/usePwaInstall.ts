@@ -10,6 +10,8 @@ export type PwaInstallMode = 'native' | 'ios' | 'installed' | 'unsupported'
 
 export type TriggerInstallResult = 'accepted' | 'dismissed' | 'ios' | 'unsupported'
 
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)'
+
 function isStandaloneDisplayMode(): boolean {
   if (typeof window === 'undefined') {
     return false
@@ -26,17 +28,29 @@ function isStandaloneDisplayMode(): boolean {
   return standaloneMedia || navigatorStandalone
 }
 
+function isDesktopViewport(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches
+}
+
 function isIosSafari(): boolean {
   if (typeof navigator === 'undefined') {
     return false
   }
 
   const ua = navigator.userAgent || ''
+  if (/Android|Windows|Linux|CrOS/i.test(ua)) {
+    return false
+  }
+
   const isIosDevice =
     /iPad|iPhone|iPod/i.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1)
-  const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(ua)
+  const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|Chrome/i.test(ua)
 
-  return isIosDevice && /Safari/i.test(ua) && !isOtherIosBrowser
+  return isIosDevice && /Safari/i.test(ua) && !isOtherBrowser
 }
 
 export function usePwaInstall(): {
@@ -47,6 +61,7 @@ export function usePwaInstall(): {
 } {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState<boolean>(() => isStandaloneDisplayMode())
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => isDesktopViewport())
   const [iosSafari] = useState<boolean>(() => isIosSafari())
 
   useEffect(() => {
@@ -67,7 +82,7 @@ export function usePwaInstall(): {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
     window.addEventListener('appinstalled', handleAppInstalled)
 
-    const mediaQuery =
+    const standaloneQuery =
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(display-mode: standalone)')
         : null
@@ -79,15 +94,29 @@ export function usePwaInstall(): {
       }
     }
 
-    if (mediaQuery && typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', handleDisplayModeChange)
+    if (standaloneQuery && typeof standaloneQuery.addEventListener === 'function') {
+      standaloneQuery.addEventListener('change', handleDisplayModeChange)
+    }
+
+    const desktopQuery =
+      typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP_MEDIA_QUERY) : null
+
+    const handleDesktopChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches)
+    }
+
+    if (desktopQuery && typeof desktopQuery.addEventListener === 'function') {
+      desktopQuery.addEventListener('change', handleDesktopChange)
     }
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
       window.removeEventListener('appinstalled', handleAppInstalled)
-      if (mediaQuery && typeof mediaQuery.removeEventListener === 'function') {
-        mediaQuery.removeEventListener('change', handleDisplayModeChange)
+      if (standaloneQuery && typeof standaloneQuery.removeEventListener === 'function') {
+        standaloneQuery.removeEventListener('change', handleDisplayModeChange)
+      }
+      if (desktopQuery && typeof desktopQuery.removeEventListener === 'function') {
+        desktopQuery.removeEventListener('change', handleDesktopChange)
       }
     }
   }, [])
@@ -96,7 +125,7 @@ export function usePwaInstall(): {
     ? 'installed'
     : deferredPrompt
       ? 'native'
-      : iosSafari
+      : iosSafari && !isDesktop
         ? 'ios'
         : 'unsupported'
 
@@ -114,12 +143,12 @@ export function usePwaInstall(): {
       return choice.outcome
     }
 
-    if (iosSafari) {
+    if (iosSafari && !isDesktop) {
       return 'ios'
     }
 
     return 'unsupported'
-  }, [deferredPrompt, iosSafari, isInstalled])
+  }, [deferredPrompt, iosSafari, isDesktop, isInstalled])
 
   return {
     installMode,

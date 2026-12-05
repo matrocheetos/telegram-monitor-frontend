@@ -32,11 +32,11 @@ export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps)
       aria-modal="true"
       aria-labelledby="pwa-ios-install-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/72 backdrop-blur-xs overscroll-contain overflow-y-auto pb-safe"
+      className="fixed inset-0 z-50 lg:hidden flex items-center justify-center p-4 bg-slate-900/72 backdrop-blur-xs overscroll-contain overflow-y-auto pb-safe"
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-md bg-white border border-slate-300 rounded-xl p-5 sm:p-6 shadow-2xl flex flex-col gap-4 my-auto text-slate-900"
+        className="w-full max-w-md bg-white border border-slate-300 rounded-xl p-5 shadow-2xl flex flex-col gap-4 my-auto text-slate-900"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -75,7 +75,7 @@ export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps)
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <svg
               className="w-5 h-5"

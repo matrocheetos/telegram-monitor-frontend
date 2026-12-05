@@ -17,12 +17,12 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
   const { t } = useI18n()
   const router = useRouter()
   const logoutMutation = useLogoutMutation()
-  const { canInstall, isInstalled, triggerInstall } = usePwaInstall()
+  const { installMode, canInstall, isInstalled, triggerInstall } = usePwaInstall()
   const [isIosInstallModalOpen, setIsIosInstallModalOpen] = useState(false)
 
   const handleInstallClick = async () => {
     const outcome = await triggerInstall()
-    if (outcome === 'ios') {
+    if (outcome === 'ios' && installMode === 'ios') {
       setIsIosInstallModalOpen(true)
     }
   }
@@ -158,10 +158,12 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
         </button>
       </div>
 
-      <PwaIosInstallModal
-        isOpen={isIosInstallModalOpen}
-        onClose={() => setIsIosInstallModalOpen(false)}
-      />
+      {installMode === 'ios' && (
+        <PwaIosInstallModal
+          isOpen={isIosInstallModalOpen}
+          onClose={() => setIsIosInstallModalOpen(false)}
+        />
+      )}
     </aside>
   )
 }
