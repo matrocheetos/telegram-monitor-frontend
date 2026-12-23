@@ -1,7 +1,7 @@
 import { bindings, defineConfig } from 'cf/config'
 import * as entrypoint from './src/worker/index.ts' with { type: 'cf-worker' }
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   worker: {
     name: 'telegram-monitor-frontend',
     compatibilityDate: '2026-11-10',
@@ -13,11 +13,7 @@ export default defineConfig(({ mode }) => ({
     },
     env: {
       ASSETS: bindings.assets(),
-      BACKEND_ORIGIN: bindings.text(
-        mode === 'development'
-          ? 'http://localhost:8080'
-          : 'https://api.promos.matrochares.qzz.io',
-      ),
+      BACKEND_ORIGIN: bindings.secret(),
     },
     domains: ['promos.matrochares.qzz.io'],
     observability: {
@@ -34,4 +30,4 @@ export default defineConfig(({ mode }) => ({
     workersDev: false,
     previewUrls: false,
   },
-}))
+})
