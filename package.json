@@ -4,13 +4,13 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "cf-typegen": "wrangler types"
+    "lint": "oxlint --type-aware && eslint ."
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
@@ -19,8 +19,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.1",
-    "@cloudflare/workers-types": "^5.20261203.1",
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.0",
     "@testing-library/jest-dom": "^8.0.0",
@@ -29,22 +29,24 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.4.0",
     "eslint": "^10.16.0",
+    "eslint-plugin-no-unsanitized": "^4.1.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.15.1",
     "jsdom": "^31.0.1",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "workbox-window": "^7.4.1",
-    "wrangler": "^4.171.0"
-  },
-  "overrides": {
-    "@babel/plugin-transform-runtime": "^7.29.0"
+    "workbox-window": "^7.4.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "workerd@1.20261103.1": true,
-    "workerd@1.20261110.1": true
+    "workerd@1.20261217.1": true
   }
 }

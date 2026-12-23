@@ -7,6 +7,7 @@ import { CopyButton } from '../../components/ui/CopyButton'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useI18n } from '../../lib/i18n'
 import { ApiError } from '../../lib/api/client'
+import { safeExternalUrl } from '../../lib/url'
 
 interface OffersSearch {
   tab?: 'products' | 'coupons'
@@ -188,18 +189,21 @@ function OffersPage() {
                       {item.channelDisplay} · {formatDate(item.createdAt)}
                     </span>
 
-                    {item.offerUrl ? (
-                      <a
-                        href={item.offerUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="h-10 px-3.5 inline-flex items-center justify-center text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors cursor-pointer flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-                      >
-                        {t.offers.openLink}
-                      </a>
-                    ) : (
-                      <span className="text-xs text-slate-400 flex-shrink-0">-</span>
-                    )}
+                    {(() => {
+                      const safeUrl = safeExternalUrl(item.offerUrl)
+                      return safeUrl ? (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="h-10 px-3.5 inline-flex items-center justify-center text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors cursor-pointer flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                        >
+                          {t.offers.openLink}
+                        </a>
+                      ) : (
+                        <span className="text-xs text-slate-400 flex-shrink-0">-</span>
+                      )
+                    })()}
                   </div>
                 </div>
               ))}
@@ -249,18 +253,21 @@ function OffersPage() {
                     </div>
 
                     <div className="w-32 text-right">
-                      {item.offerUrl ? (
-                        <a
-                          href={item.offerUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="h-10 px-3.5 inline-flex items-center justify-center text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-                        >
-                          {t.offers.openLink}
-                        </a>
-                      ) : (
-                        <span className="text-xs text-slate-400">-</span>
-                      )}
+                      {(() => {
+                        const safeUrl = safeExternalUrl(item.offerUrl)
+                        return safeUrl ? (
+                          <a
+                            href={safeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="h-10 px-3.5 inline-flex items-center justify-center text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                          >
+                            {t.offers.openLink}
+                          </a>
+                        ) : (
+                          <span className="text-xs text-slate-400">-</span>
+                        )
+                      })()}
                     </div>
                   </div>
                 ))}
