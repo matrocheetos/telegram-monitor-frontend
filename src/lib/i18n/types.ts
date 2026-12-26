@@ -31,7 +31,6 @@ export interface I18nDictionary {
     channelTelegramGroup: string
     chatIdUsername: string
     active: string
-    inactive: string
     administrator: string
     user: string
     badgeAdmin: string
@@ -53,6 +52,7 @@ export interface I18nDictionary {
   login: {
     title: string
     username: string
+    usernamePlaceholder: string
     password: string
     submit: string
     invalidCredentials: string
@@ -98,9 +98,6 @@ export interface I18nDictionary {
     upTo: (price: string) => string
     exclusionLabel: string
     freeTokensSynonyms: string
-    freeTokensExclusion: string
-    freeTokensAccentCase: string
-    freeTokensFuzzy: string
   }
   telegram: {
     title: string
@@ -140,6 +137,7 @@ export interface I18nDictionary {
     kpiProducts: string
     kpiProductsDesc: (count: number) => string
     searchPlaceholder: string
+    emptySearch: string
     syncButton: string
     saveButton: string
     colProducts: string
@@ -192,26 +190,30 @@ export interface I18nDictionary {
     channels: string
     products: string
     coupons: string
+    users: string
     interestsTitle: string
     channelsTitle: string
     productsTitle: string
     couponsTitle: string
+    usersTitle: string
     colProductsShort: string
     colCouponsShort: string
   }
   apiErrors: {
-    networkError: string
-    badGateway: string
-    unauthorized: string
-    forbidden: string
-    notFound: string
-    conflict: string
     unprocessable: string
     genericError: string
   }
   aria: {
     ntfyInfoButton: string
     mobileMenuButton: string
+    languageSelection: string
+    mobileQuickNav: string
+    navigationMenu: string
+    closeMenu: string
+    sidebarNavigation: string
+    clearSearch: string
+    searchChannels: string
+    searchOffers: string
   }
   ntfyModal: {
     badgeUser: (username: string) => string

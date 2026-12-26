@@ -404,8 +404,8 @@ describe('Fase 20–22: PWA Update Prompt, Install Flow, and i18n', () => {
 
   describe('PWA i18n Dictionary Parity', () => {
     it('ensures all pwa keys exist and are non-empty in both pt-BR and en-US', () => {
-      const ptKeys = Object.keys(ptBR.pwa).sort()
-      const enKeys = Object.keys(enUS.pwa).sort()
+      const ptKeys = Object.keys(ptBR.pwa).toSorted()
+      const enKeys = Object.keys(enUS.pwa).toSorted()
 
       expect(ptKeys).toEqual(enKeys)
       for (const key of ptKeys) {

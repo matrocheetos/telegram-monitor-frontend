@@ -26,7 +26,7 @@ export function AuthTopBar({ brandLabel, isInitialSetup = false }: AuthTopBarPro
             {displayBrand}
           </span>
         </div>
-        <div className="bg-[#1e293b] border border-slate-700 rounded-lg px-2.5 sm:px-3.5 py-1.5 flex items-center shadow-xs">
+        <div className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 sm:px-3.5 py-1.5 flex items-center shadow-xs">
           <LanguageSwitcher variant="dark" />
         </div>
       </div>

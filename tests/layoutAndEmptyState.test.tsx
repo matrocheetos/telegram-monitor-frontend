@@ -74,7 +74,7 @@ describe('Layout and Empty State Components (Penpot Boards 1–8)', () => {
       renderWithProviders(<AuthTopBar />)
 
       expect(screen.getByText('Monitor de Promos')).toBeInTheDocument()
-      expect(screen.getByRole('group', { name: /Language selection/i })).toBeInTheDocument()
+      expect(screen.getByRole('group', { name: /Seleção de idioma/i })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'PT' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'EN' })).toBeInTheDocument()
     })

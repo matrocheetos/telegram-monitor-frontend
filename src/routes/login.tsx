@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { authQueries, useLoginMutation } from '../lib/api/queries'
 import { AuthTopBar } from '../components/layout/AuthTopBar'
@@ -8,7 +8,7 @@ import { ApiError } from '../lib/api/client'
 
 export const Route = createFileRoute('/login')({
   beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(authQueries.session())
+    const session = await context.queryClient.query({ ...authQueries.session(), staleTime: 'static' })
 
     if (session.needsInitialSetup) {
       throw redirect({ to: '/setup' })
@@ -32,14 +32,14 @@ function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     loginMutation.mutate(
       { username: username.trim(), password },
       {
         onSuccess: (session) => {
-          if (session.user?.role === 'admin' && !session.telegram?.connected) {
+          if (session.user.role === 'admin' && !session.telegram?.connected) {
             navigate({ to: '/admin/telegram' })
           } else {
             navigate({ to: '/dashboard' })
@@ -90,7 +90,7 @@ function LoginPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
+                placeholder={t.login.usernamePlaceholder}
                 required
                 autoComplete="username"
                 spellCheck={false}

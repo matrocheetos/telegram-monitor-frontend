@@ -79,8 +79,8 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              aria-label="Fechar menu"
+              className="w-11 h-11 lg:w-9 lg:h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              aria-label={t.aria.closeMenu}
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <line x1="18" y1="6" x2="6" y2="18" />
@@ -90,7 +90,7 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
           )}
         </div>
 
-        <nav className="flex flex-col gap-1.5 flex-1 overflow-y-auto min-h-0" aria-label="Sidebar navigation">
+        <nav className="flex flex-col gap-1.5 flex-1 overflow-y-auto min-h-0" aria-label={t.aria.sidebarNavigation}>
           {navItems.map((item) => (
             <Link
               key={item.to}
@@ -107,7 +107,7 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
         </nav>
       </div>
 
-      <div className="bg-[#1e293b] border border-slate-700 rounded-lg p-3 flex flex-col gap-2.5 mt-auto shrink-0">
+      <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 flex flex-col gap-2.5 mt-auto shrink-0">
         <div className="flex flex-col">
           <span className="text-[13px] font-semibold text-white truncate" title={username}>
             {t.common.connectedAs}{username}
@@ -128,7 +128,7 @@ export function AppSidebar({ username, role, onNavigate, onClose, className = ''
               void handleInstallClick()
             }}
             aria-label={t.pwa.installButtonAria}
-            className="h-10 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 border border-slate-600/80 text-slate-100 rounded-md px-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer w-full touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+            className="h-11 lg:h-10 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 border border-slate-600/80 text-slate-100 rounded-md px-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer w-full touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
           >
             <svg
               className="w-4 h-4 shrink-0"

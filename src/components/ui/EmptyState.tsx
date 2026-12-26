@@ -1,6 +1,6 @@
 import { useI18n } from '../../lib/i18n'
 
-export type EmptyStateType = 'interests' | 'channels' | 'products' | 'coupons'
+export type EmptyStateType = 'interests' | 'channels' | 'products' | 'coupons' | 'users'
 
 interface EmptyStateProps {
   type: EmptyStateType
@@ -16,6 +16,7 @@ export function EmptyState({ type, onSyncChannels, isSyncingChannels = false }: 
     channels: t.emptyState.channelsTitle,
     products: t.emptyState.productsTitle,
     coupons: t.emptyState.couponsTitle,
+    users: t.emptyState.usersTitle,
   }
 
   const messages: Record<EmptyStateType, string> = {
@@ -23,6 +24,7 @@ export function EmptyState({ type, onSyncChannels, isSyncingChannels = false }: 
     channels: t.emptyState.channels,
     products: t.emptyState.products,
     coupons: t.emptyState.coupons,
+    users: t.emptyState.users,
   }
 
   return (
@@ -67,6 +69,16 @@ export function EmptyState({ type, onSyncChannels, isSyncingChannels = false }: 
             <span className="flex-1 text-left">{t.offers.colRuleMessage}</span>
             <span className="w-36 text-left">{t.common.channel}</span>
             <span className="w-16 text-right">{t.common.action}</span>
+          </>
+        )}
+
+        {type === 'users' && (
+          <>
+            <span className="flex-1 text-left">{t.users.colUser}</span>
+            <span className="w-24 text-center">{t.users.colRole}</span>
+            <span className="flex-1 text-left">{t.users.colPublicChannel}</span>
+            <span className="w-36 text-center">{t.users.colActiveTerms}</span>
+            <span className="w-32 text-right">{t.common.actionsAdmin}</span>
           </>
         )}
       </div>

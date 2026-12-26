@@ -203,7 +203,7 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
       expect(screen.getByRole('heading', { name: 'Acesso ao Painel' })).toBeInTheDocument()
       expect(screen.getByLabelText('Nome de usuário')).toBeInTheDocument()
       expect(screen.getByLabelText('Senha')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Login' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
     })
 
     it('shows error on invalid credentials', async () => {
@@ -215,7 +215,7 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
 
       fireEvent.change(screen.getByLabelText('Nome de usuário'), { target: { value: 'wronguser' } })
       fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'wrongpass' } })
-      fireEvent.click(screen.getByRole('button', { name: 'Login' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Usuário ou senha inválidos.')
     })
@@ -231,7 +231,7 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
 
       fireEvent.change(screen.getByLabelText('Nome de usuário'), { target: { value: 'admin' } })
       fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'correctpassword' } })
-      fireEvent.click(screen.getByRole('button', { name: 'Login' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/admin/telegram')
@@ -249,7 +249,7 @@ describe('Fase 5: Public and User Pages (Boards 1, 2, 3, 7)', () => {
 
       fireEvent.change(screen.getByLabelText('Nome de usuário'), { target: { value: 'mateus' } })
       fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'correctpassword' } })
-      fireEvent.click(screen.getByRole('button', { name: 'Login' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() => {
         expect(router.state.location.pathname).toBe('/dashboard')

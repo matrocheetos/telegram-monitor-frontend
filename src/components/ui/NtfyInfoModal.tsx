@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useI18n } from '../../lib/i18n'
 import { CopyButton } from './CopyButton'
+import { useBodyScrollLock } from './useBodyScrollLock'
 
 export interface NtfyInfoModalProps {
   isOpen: boolean
@@ -17,7 +18,7 @@ export function NtfyInfoModal({
   isOpen,
   onClose,
   variant,
-  username = 'mateus',
+  username = 'user',
   topic,
   publicUrl,
   ntfyBaseUrl,
@@ -29,15 +30,29 @@ export function NtfyInfoModal({
 
   // Default values based on variant
   const effectiveTopic =
-    topic || (isProduct ? `promo-user-${username}` : 'promo-cupom')
+    topic ?? (isProduct ? `promo-user-${username}` : 'promo-cupom')
   const effectiveOtherTopic =
-    otherTopic || (isProduct ? 'promo-cupom' : `promo-user-${username}`)
+    otherTopic ?? (isProduct ? 'promo-cupom' : `promo-user-${username}`)
 
   const effectiveBaseUrl =
-    ntfyBaseUrl ||
+    ntfyBaseUrl ??
     (publicUrl
       ? publicUrl.substring(0, publicUrl.lastIndexOf('/'))
       : 'https://ntfy.example.com')
+
+  const hasCustomPrefix = isProduct
+    ? !effectiveTopic.startsWith('promo-user-')
+    : effectiveTopic !== 'promo-cupom'
+
+  const badgeLabel = hasCustomPrefix
+    ? isProduct
+      ? t.ntfyModal.badgeUser(username).replace(`PROMO/USER/${username.toUpperCase()}`, effectiveTopic.toUpperCase())
+      : t.ntfyModal.badgeCoupons.replace('PROMO/CUPOM', effectiveTopic.toUpperCase())
+    : isProduct
+      ? t.ntfyModal.badgeUser(username)
+      : t.ntfyModal.badgeCoupons
+
+  useBodyScrollLock(isOpen)
 
   useEffect(() => {
     if (!isOpen) return
@@ -64,7 +79,7 @@ export function NtfyInfoModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[648px] bg-white border border-slate-300 rounded-xl p-5 sm:p-6 shadow-2xl flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150 my-auto"
+        className="w-full max-w-[648px] bg-white border border-slate-300 rounded-xl p-5 sm:p-6 shadow-2xl flex flex-col gap-4 my-auto"
       >
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-3">
@@ -73,8 +88,8 @@ export function NtfyInfoModal({
             <div
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
                 isProduct
-                  ? 'bg-[#eff6ff] border border-[#93c5fd] text-[#1d4ed8]'
-                  : 'bg-[#f0fdf4] border border-[#86efac] text-[#15803d]'
+                  ? 'bg-blue-50 border border-blue-300 text-blue-700'
+                  : 'bg-green-50 border border-green-300 text-green-700'
               }`}
               aria-hidden="true"
             >
@@ -91,7 +106,7 @@ export function NtfyInfoModal({
                   isProduct ? 'text-blue-700' : 'text-emerald-700'
                 }`}
               >
-                {isProduct ? t.ntfyModal.badgeUser(username) : t.ntfyModal.badgeCoupons}
+                {badgeLabel}
               </span>
               <h2
                 id="ntfy-modal-title"
@@ -106,7 +121,7 @@ export function NtfyInfoModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1"
+            className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1"
             aria-label={t.common.close}
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -120,8 +135,8 @@ export function NtfyInfoModal({
         <div
           className={`p-3.5 sm:p-4 rounded-xl border ${
             isProduct
-              ? 'bg-[#eff6ff] border-[#93c5fd]'
-              : 'bg-[#f0fdf4] border-[#86efac]'
+              ? 'bg-blue-50 border-blue-300'
+              : 'bg-green-50 border-green-300'
           }`}
         >
           <h3 className="text-xs sm:text-[13px] font-bold text-slate-900">
@@ -189,7 +204,7 @@ export function NtfyInfoModal({
             {t.ntfyModal.step2Title}
           </span>
 
-          <div className="bg-[#fef3c7] border border-[#fcd34d] rounded-lg px-3 py-2 text-xs font-semibold text-[#92400e] leading-relaxed">
+          <div className="bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-xs font-semibold text-amber-800 leading-relaxed">
             {t.ntfyModal.serverWarning}
           </div>
 
@@ -213,20 +228,20 @@ export function NtfyInfoModal({
         <div
           className={`rounded-xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${
             isProduct
-              ? 'bg-[#eff6ff] border-[#93c5fd]'
-              : 'bg-[#f0fdf4] border-[#86efac]'
+              ? 'bg-blue-50 border-blue-300'
+              : 'bg-green-50 border-green-300'
           }`}
         >
-          <div className="flex flex-col min-w-0 gap-0.5">
+          <div className="flex flex-col min-w-0 gap-0.5 flex-1">
             <span
-              className="text-xs sm:text-[13px] font-bold text-slate-900 font-mono truncate"
+              className="text-xs sm:text-[13px] font-bold text-slate-900 font-mono break-all"
               title={effectiveBaseUrl}
               translate="no"
             >
               {t.ntfyModal.serverLabel(effectiveBaseUrl)}
             </span>
             <span
-              className="text-xs sm:text-[13px] font-bold text-slate-900 font-mono truncate"
+              className="text-xs sm:text-[13px] font-bold text-slate-900 font-mono break-all"
               title={effectiveTopic}
               translate="no"
             >

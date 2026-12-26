@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createRootRoute,
@@ -247,7 +247,6 @@ describe('Fase 6: Admin Exclusive Pages (Boards 4, 4b, 5, 6)', () => {
       const disconnectSpy = vi.spyOn(apiClient, 'disconnectTelegram').mockResolvedValueOnce({
         success: true,
       })
-      vi.spyOn(window, 'confirm').mockReturnValue(true)
 
       const { router } = await renderTelegramPage()
 
@@ -256,21 +255,22 @@ describe('Fase 6: Admin Exclusive Pages (Boards 4, 4b, 5, 6)', () => {
       expect(screen.getByText('Conta Conectada: +55 11 *****-8888')).toBeInTheDocument()
       expect(screen.getByText('8 canais sincronizados')).toBeInTheDocument()
 
+      // Click "Desconectar" -> opens ConfirmModal (while still on /admin/telegram)
+      const disconnectBtn = screen.getByRole('button', { name: 'Desconectar' })
+      fireEvent.click(disconnectBtn)
+
+      const dialog = await screen.findByRole('dialog')
+      expect(dialog).toHaveTextContent('Deseja realmente desconectar a sessão do Telegram?')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Desconectar' }))
+
+      await waitFor(() => {
+        expect(disconnectSpy).toHaveBeenCalled()
+      })
+
       // Click "Selecionar Canais"
       const selectBtn = screen.getByRole('button', { name: 'Selecionar Canais' })
       fireEvent.click(selectBtn)
       expect(router.state.location.pathname).toBe('/admin/channels')
-
-      // Click "Desconectar"
-      const disconnectBtn = screen.getByRole('button', { name: 'Desconectar' })
-      fireEvent.click(disconnectBtn)
-
-      expect(window.confirm).toHaveBeenCalledWith(
-        'Deseja realmente desconectar a sessão do Telegram?',
-      )
-      await waitFor(() => {
-        expect(disconnectSpy).toHaveBeenCalled()
-      })
     })
   })
 
@@ -525,7 +525,7 @@ describe('Fase 6: Admin Exclusive Pages (Boards 4, 4b, 5, 6)', () => {
 
       expect(await screen.findByText('Registrar Novo Usuário')).toBeInTheDocument()
 
-      const usernameInput = screen.getByPlaceholderText('matrocheetos')
+      const usernameInput = screen.getByPlaceholderText('usuario')
       const passwordInput = screen.getByPlaceholderText('••••••••••••')
       const roleSelect = screen.getByRole('combobox')
       const submitBtn = screen.getByRole('button', { name: '+ Criar Usuário' })
@@ -583,16 +583,16 @@ describe('Fase 6: Admin Exclusive Pages (Boards 4, 4b, 5, 6)', () => {
       vi.spyOn(apiClient, 'getSession').mockResolvedValue(mockSession)
       vi.spyOn(apiClient, 'getUsers').mockResolvedValue(mockUsers)
       const deleteSpy = vi.spyOn(apiClient, 'deleteUser').mockResolvedValueOnce({ success: true })
-      vi.spyOn(window, 'confirm').mockReturnValue(true)
 
       await renderUsersPage()
 
       const deleteBtns = await screen.findAllByRole('button', { name: 'Remover' })
       fireEvent.click(deleteBtns[0])
 
-      expect(window.confirm).toHaveBeenCalledWith(
-        'Deseja realmente remover o usuário @joaosilva?',
-      )
+      const dialog = await screen.findByRole('dialog')
+      expect(dialog).toHaveTextContent('Deseja realmente remover o usuário @joaosilva?')
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Remover' }))
+
       await waitFor(() => {
         expect(deleteSpy).toHaveBeenCalledWith(2)
       })

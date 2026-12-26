@@ -4,6 +4,7 @@ import { ApiError } from '../../lib/api/client'
 import { adminQueries } from '../../lib/api/queries'
 import type { AdminUserDTO, UserInterestDTO } from '../../lib/api/types'
 import { useI18n } from '../../lib/i18n'
+import { useBodyScrollLock } from './useBodyScrollLock'
 
 export interface UserActiveTermsModalProps {
   isOpen: boolean
@@ -22,6 +23,8 @@ export function UserActiveTermsModal({ isOpen, user, onClose }: UserActiveTermsM
     ...adminQueries.userInterests(user?.id ?? 0),
     enabled: isOpen && user !== null,
   })
+
+  useBodyScrollLock(isOpen && user !== null)
 
   useEffect(() => {
     if (!isOpen) return
@@ -46,7 +49,7 @@ export function UserActiveTermsModal({ isOpen, user, onClose }: UserActiveTermsM
     }
     const formatted = new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency: locale === 'pt-BR' ? 'BRL' : 'USD',
+      currency: 'BRL',
     }).format(maxPrice)
     return t.dashboard.upTo(formatted)
   }
@@ -110,7 +113,7 @@ export function UserActiveTermsModal({ isOpen, user, onClose }: UserActiveTermsM
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="w-10 h-10 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1"
+            className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1"
           >
             <svg
               className="w-5 h-5"
@@ -128,7 +131,7 @@ export function UserActiveTermsModal({ isOpen, user, onClose }: UserActiveTermsM
         </div>
 
         {isLoading ? (
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center text-slate-400 font-medium">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 text-center text-slate-500 font-medium">
             …
           </div>
         ) : error ? (

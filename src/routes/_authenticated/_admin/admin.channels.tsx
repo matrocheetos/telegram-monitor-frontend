@@ -24,7 +24,7 @@ function AdminChannelsPage() {
   const updateChannelsMutation = useUpdateChannelsMutation()
 
   const [searchFilter, setSearchFilter] = useState('')
-  const [channelOverrides, setChannelOverrides] = useState<Record<number, { monitorProducts: boolean; monitorCoupons: boolean }>>({})
+  const [channelOverrides, setChannelOverrides] = useState<Partial<Record<number, { monitorProducts: boolean; monitorCoupons: boolean }>>>({})
   const [saveSuccess, setSaveSuccess] = useState(false)
 
   // Initialize/reset overrides when fresh data loads
@@ -139,7 +139,7 @@ function AdminChannelsPage() {
       className={`h-11 sm:h-10 font-bold text-xs rounded-lg transition-colors cursor-pointer select-none shadow-xs flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${layoutClass} ${
         hasChanges
           ? 'bg-blue-600 hover:bg-blue-700 text-white'
-          : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+          : 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
       }`}
     >
       {updateChannelsMutation.isPending
@@ -160,43 +160,59 @@ function AdminChannelsPage() {
         </div>
       )}
 
+      {syncChannelsMutation.error && (
+        <div role="alert" aria-live="polite" className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm font-semibold text-red-600">
+          {syncChannelsMutation.error instanceof ApiError
+            ? syncChannelsMutation.error.message
+            : t.apiErrors.genericError}
+        </div>
+      )}
+
+      {updateChannelsMutation.error && (
+        <div role="alert" aria-live="polite" className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm font-semibold text-red-600">
+          {updateChannelsMutation.error instanceof ApiError
+            ? updateChannelsMutation.error.message
+            : t.apiErrors.genericError}
+        </div>
+      )}
+
       {/* KPI Summary Row (Board 5) */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         {/* KPI 1 - Account */}
-        <div className="bg-white border-2 border-emerald-300 rounded-xl p-3 sm:p-5 shadow-xs flex flex-col min-w-0">
-          <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 tracking-wider uppercase select-none mb-1 truncate">
+        <div className="bg-white border-2 border-emerald-300 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col min-w-0">
+          <span className="text-[11px] font-bold text-emerald-700 tracking-wider uppercase select-none mb-1 truncate">
             {t.channels.kpiAccount}
           </span>
-          <span className="text-sm sm:text-xl font-bold text-slate-900 tracking-tight truncate tabular-nums">
-            {data?.phoneMasked || '-'}
+          <span className="text-base xl:text-xl font-bold text-slate-900 tracking-tight break-words tabular-nums">
+            {data?.phoneMasked ?? '-'}
           </span>
-          <span className="text-[10px] sm:text-xs text-slate-500 mt-1 tabular-nums truncate">
+          <span className="text-xs text-slate-500 mt-1 tabular-nums">
             {t.telegram.syncedChannels(data?.totalChannelsCount ?? 0)}
           </span>
         </div>
 
         {/* KPI 2 - Coupons */}
-        <div className="bg-white border-2 border-amber-300 rounded-xl p-3 sm:p-5 shadow-xs flex flex-col min-w-0">
-          <span className="text-[10px] sm:text-[11px] font-bold text-amber-700 tracking-wider uppercase select-none mb-1 truncate">
+        <div className="bg-white border-2 border-amber-300 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col min-w-0">
+          <span className="text-[11px] font-bold text-amber-700 tracking-wider uppercase select-none mb-1 truncate">
             {t.channels.kpiCoupons}
           </span>
-          <span className="text-sm sm:text-xl font-bold text-slate-900 tracking-tight truncate">
-            {data?.couponsTopic || 'promo/cupom'}
+          <span className="text-base xl:text-xl font-bold text-slate-900 tracking-tight break-all">
+            {data?.couponsTopic ?? 'promo/cupom'}
           </span>
-          <span className="text-[10px] sm:text-xs text-slate-500 mt-1 tabular-nums truncate">
+          <span className="text-xs text-slate-500 mt-1 tabular-nums">
             {t.channels.kpiCouponsDesc(activeCouponsCount)}
           </span>
         </div>
 
         {/* KPI 3 - Products */}
-        <div className="bg-white border-2 border-blue-300 rounded-xl p-3 sm:p-5 shadow-xs flex flex-col min-w-0">
-          <span className="text-[10px] sm:text-[11px] font-bold text-blue-700 tracking-wider uppercase select-none mb-1 truncate">
+        <div className="bg-white border-2 border-blue-300 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col min-w-0">
+          <span className="text-[11px] font-bold text-blue-700 tracking-wider uppercase select-none mb-1 truncate">
             {t.channels.kpiProducts}
           </span>
-          <span className="text-sm sm:text-xl font-bold text-slate-900 tracking-tight truncate">
-            {data?.adminProductTopic || 'promo/user/…'}
+          <span className="text-base xl:text-xl font-bold text-slate-900 tracking-tight break-all">
+            {data?.adminProductTopic ?? 'promo/user/…'}
           </span>
-          <span className="text-[10px] sm:text-xs text-slate-500 mt-1 tabular-nums truncate">
+          <span className="text-xs text-slate-500 mt-1 tabular-nums">
             {t.channels.kpiProductsDesc(activeProductsCount)}
           </span>
         </div>
@@ -204,7 +220,7 @@ function AdminChannelsPage() {
 
       {/* Channels Table Card */}
       {isLoading ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400 font-medium">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 font-medium">
           …
         </div>
       ) : !data || data.channels.length === 0 ? (
@@ -217,6 +233,9 @@ function AdminChannelsPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-xs flex flex-col gap-4">
           {/* Toolbar Row */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <label htmlFor="channel-search" className="sr-only">
+              {t.aria.searchChannels}
+            </label>
             <input
               id="channel-search"
               name="q"
@@ -226,7 +245,7 @@ function AdminChannelsPage() {
               placeholder={t.channels.searchPlaceholder}
               autoComplete="off"
               spellCheck={false}
-              className="w-full sm:w-72 h-11 sm:h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
+              className="w-full sm:w-72 h-11 sm:h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
             />
 
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
@@ -243,8 +262,16 @@ function AdminChannelsPage() {
             </div>
           </div>
 
-          {/* Mobile Channels Card List (< md) */}
-          <div className="md:hidden divide-y divide-slate-100">
+          {filteredChannels.length === 0 ? (
+            <div className="bg-slate-50 border border-slate-200 rounded-lg min-h-[140px] flex items-center justify-center p-6">
+              <p className="text-sm font-semibold text-slate-500 text-center">
+                {t.channels.emptySearch}
+              </p>
+            </div>
+          ) : (
+            <>
+          {/* Mobile & Tablet Channels Card List (< xl) */}
+          <div className="xl:hidden divide-y divide-slate-100">
             {filteredChannels.map((ch: TelegramChannelDTO) => {
               const current = channelOverrides[ch.chatId] ?? {
                 monitorProducts: ch.monitorProducts,
@@ -267,10 +294,10 @@ function AdminChannelsPage() {
                     <button
                       type="button"
                       onClick={() => toggleProducts(ch.chatId)}
-                      className={`h-[42px] px-2 rounded-lg font-bold text-[11px] flex items-center justify-center transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                      className={`h-11 px-2 rounded-lg font-bold text-[11px] flex items-center justify-center transition-colors cursor-pointer select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                         current.monitorProducts
                           ? 'bg-blue-50 border border-blue-400 text-blue-700 hover:bg-blue-100'
-                          : 'bg-slate-50 border border-slate-300 text-slate-500 hover:bg-slate-100'
+                          : 'bg-slate-50 border border-slate-300 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
                       {current.monitorProducts ? t.channels.monitorProducts : t.channels.ignoreProducts}
@@ -279,10 +306,10 @@ function AdminChannelsPage() {
                     <button
                       type="button"
                       onClick={() => toggleCoupons(ch.chatId)}
-                      className={`h-[42px] px-2 rounded-lg font-bold text-[11px] flex items-center justify-center transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                      className={`h-11 px-2 rounded-lg font-bold text-[11px] flex items-center justify-center transition-colors cursor-pointer select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                         current.monitorCoupons
                           ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                          : 'bg-slate-50 border border-slate-300 text-slate-500 hover:bg-slate-100'
+                          : 'bg-slate-50 border border-slate-300 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
                       {current.monitorCoupons ? t.channels.monitorCoupons : t.channels.ignoreCoupons}
@@ -293,13 +320,14 @@ function AdminChannelsPage() {
             })}
           </div>
 
-          {/* Desktop Table (>= md) */}
-          <div className="hidden md:block">
-            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 flex items-center text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none mb-2">
-              <span className="flex-1">{t.common.channelTelegramGroup}</span>
-              <span className="w-56 text-left hidden sm:inline-block">{t.common.chatIdUsername}</span>
-              <span className="w-48 text-center">{t.channels.colProducts}</span>
-              <span className="w-48 text-center">{t.channels.colCoupons}</span>
+          {/* Desktop Table (>= xl) */}
+          <div className="hidden xl:block overflow-x-auto">
+            <div className="min-w-[780px]">
+            <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 flex items-center text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none mb-2 gap-3">
+              <span className="flex-1 min-w-[200px]">{t.common.channelTelegramGroup}</span>
+              <span className="w-48 text-left flex-shrink-0">{t.common.chatIdUsername}</span>
+              <span className="w-44 text-center flex-shrink-0">{t.channels.colProducts}</span>
+              <span className="w-44 text-center flex-shrink-0">{t.channels.colCoupons}</span>
             </div>
 
             <div className="divide-y divide-slate-100">
@@ -312,32 +340,29 @@ function AdminChannelsPage() {
                 return (
                   <div
                     key={ch.chatId}
-                    className="py-3.5 px-4 flex items-center hover:bg-slate-50/70 transition-colors rounded-lg gap-2"
+                    className="py-3.5 px-4 flex items-center hover:bg-slate-50/70 transition-colors rounded-lg gap-3"
                   >
-                    <div className="flex-1 min-w-0 pr-4">
+                    <div className="flex-1 min-w-[200px] pr-2">
                       <span className="text-sm font-semibold text-slate-900 block truncate" title={ch.title}>
                         {ch.title}
                       </span>
-                      <span className="text-xs text-slate-400 font-mono sm:hidden block mt-0.5">
-                        {ch.username ? `@${ch.username}` : `ID: ${ch.chatId}`}
-                      </span>
                     </div>
 
-                    <div className="w-56 text-left hidden sm:block">
+                    <div className="w-48 text-left flex-shrink-0">
                       <span className="text-xs text-slate-600 font-mono tabular-nums truncate block">
                         {ch.username ? `@${ch.username}` : `Chat ID: ${ch.chatId}`}
                       </span>
                     </div>
 
                     {/* Clean Products Toggle Button - strictly NO icons, NO ticks */}
-                    <div className="w-48 text-center">
+                    <div className="w-44 text-center flex-shrink-0">
                       <button
                         type="button"
                         onClick={() => toggleProducts(ch.chatId)}
-                        className={`px-3 py-1.5 rounded-md font-bold text-xs transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${
+                        className={`px-3 py-1.5 rounded-md font-bold text-xs transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${
                           current.monitorProducts
                             ? 'bg-blue-50 border border-blue-400 text-blue-700 hover:bg-blue-100'
-                            : 'bg-slate-50 border border-slate-300 text-slate-500 hover:bg-slate-100'
+                            : 'bg-slate-50 border border-slate-300 text-slate-600 hover:bg-slate-100'
                         }`}
                       >
                         {current.monitorProducts ? t.channels.monitorProducts : t.channels.ignoreProducts}
@@ -345,14 +370,14 @@ function AdminChannelsPage() {
                     </div>
 
                     {/* Clean Coupons Toggle Button - strictly NO icons, NO ticks */}
-                    <div className="w-48 text-center">
+                    <div className="w-44 text-center flex-shrink-0">
                       <button
                         type="button"
                         onClick={() => toggleCoupons(ch.chatId)}
-                        className={`px-3 py-1.5 rounded-md font-bold text-xs transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 ${
+                        className={`px-3 py-1.5 rounded-md font-bold text-xs transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 ${
                           current.monitorCoupons
                             ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                            : 'bg-slate-50 border border-slate-300 text-slate-500 hover:bg-slate-100'
+                            : 'bg-slate-50 border border-slate-300 text-slate-600 hover:bg-slate-100'
                         }`}
                       >
                         {current.monitorCoupons ? t.channels.monitorCoupons : t.channels.ignoreCoupons}
@@ -362,12 +387,13 @@ function AdminChannelsPage() {
                 )
               })}
             </div>
+            </div>
           </div>
 
-          {filteredChannels.length > 0 && (
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
-              {renderSaveButton('w-full sm:w-auto px-4')}
-            </div>
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
+            {renderSaveButton('w-full sm:w-auto px-4')}
+          </div>
+            </>
           )}
         </div>
       )}

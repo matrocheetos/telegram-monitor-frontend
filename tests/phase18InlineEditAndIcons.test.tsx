@@ -140,13 +140,13 @@ describe('Fase 18 & 19: Inline Interest Editing, SVG Action Icons & Last Alert S
     fireEvent.click(desktopEditButtons[desktopEditButtons.length - 1])
 
     const desktopForm = screen.getByTestId('inline-edit-row-2')
-    const termInput = within(desktopForm).getByLabelText('Produto ou Termo') as HTMLInputElement
-    const exclusionsInput = within(desktopForm).getByLabelText(
+    const termInput = within(desktopForm).getByLabelText<HTMLInputElement>('Produto ou Termo')
+    const exclusionsInput = within(desktopForm).getByLabelText<HTMLInputElement>(
       'Termos Excluídos (Opcional)',
-    ) as HTMLInputElement
-    const priceInput = within(desktopForm).getByLabelText(
+    )
+    const priceInput = within(desktopForm).getByLabelText<HTMLInputElement>(
       'Preço Máximo (Opcional)',
-    ) as HTMLInputElement
+    )
 
     expect(termInput.value).toBe('switch 2')
     expect(exclusionsInput.value).toBe('capa, pelicula')

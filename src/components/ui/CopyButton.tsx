@@ -30,8 +30,9 @@ export function CopyButton({
 
   const handleCopy = async () => {
     try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text)
+      const clipboard = navigator.clipboard as Clipboard | undefined
+      if (clipboard && window.isSecureContext) {
+        await clipboard.writeText(text)
       } else {
         const textarea = document.createElement('textarea')
         textarea.value = text
@@ -39,6 +40,8 @@ export function CopyButton({
         textarea.style.opacity = '0'
         document.body.appendChild(textarea)
         textarea.select()
+        // Legacy fallback for non-secure (HTTP) contexts where navigator.clipboard is unavailable
+        // oxlint-disable-next-line typescript/no-deprecated
         document.execCommand('copy')
         document.body.removeChild(textarea)
       }
@@ -59,19 +62,21 @@ export function CopyButton({
       : 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-xs focus-visible:ring-blue-500',
     'blue-outline': copied
       ? 'bg-blue-100 border border-blue-400 text-blue-800 focus-visible:ring-blue-500'
-      : 'bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#93c5fd] text-[#1d4ed8] focus-visible:ring-blue-500',
+      : 'bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-300 text-blue-700 focus-visible:ring-blue-500',
     green: copied
-      ? 'bg-[#15803d] text-white shadow-xs focus-visible:ring-emerald-500'
-      : 'bg-[#16a34a] hover:bg-[#15803d] active:bg-[#166534] text-white shadow-xs focus-visible:ring-emerald-500',
+      ? 'bg-green-700 text-white shadow-xs focus-visible:ring-emerald-500'
+      : 'bg-green-600 hover:bg-green-700 active:bg-green-800 text-white shadow-xs focus-visible:ring-emerald-500',
     'green-outline': copied
       ? 'bg-emerald-100 border border-emerald-400 text-emerald-800 focus-visible:ring-emerald-500'
-      : 'bg-[#f0fdf4] hover:bg-emerald-100 active:bg-emerald-200 border border-[#86efac] text-[#15803d] focus-visible:ring-emerald-500',
+      : 'bg-green-50 hover:bg-emerald-100 active:bg-emerald-200 border border-green-300 text-green-700 focus-visible:ring-emerald-500',
   }
 
   return (
     <button
       type="button"
-      onClick={handleCopy}
+      onClick={() => {
+        void handleCopy()
+      }}
       className={`${baseStyles} ${variantStyles[variant]} ${className}`}
       aria-label={copied ? finalCopied : finalLabel}
     >

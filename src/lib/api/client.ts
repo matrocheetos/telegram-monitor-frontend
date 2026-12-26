@@ -32,7 +32,7 @@ export function setCsrfToken(token: string | null): void {
 export function getCsrfToken(): string | null {
   if (typeof document !== 'undefined') {
     const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/)
-    if (match && match[1]) {
+    if (match?.[1]) {
       return decodeURIComponent(match[1])
     }
   }
@@ -59,10 +59,9 @@ interface RequestOptions extends RequestInit {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { params, headers: customHeaders, ...init } = options
 
-  const apiBase =
-    typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL
-      ? String(import.meta.env.VITE_API_URL).replace(/\/+$/, '')
-      : ''
+  const apiBase = import.meta.env.VITE_API_URL
+    ? String(import.meta.env.VITE_API_URL).replace(/\/+$/, '')
+    : ''
 
   let url = `${apiBase}${path}`
   if (params) {
@@ -83,7 +82,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers.set('Accept-Language', getStoredLocale())
   }
 
-  const method = (init.method || 'GET').toUpperCase()
+  const method = (init.method ?? 'GET').toUpperCase()
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
 
   if (isMutation) {
@@ -108,8 +107,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     let errorMessage = `HTTP Error ${response.status}`
 
     try {
-      const data = (await response.json()) as ApiErrorEnvelope
-      if (data && data.error) {
+      const data: Partial<ApiErrorEnvelope> | null = await response.json()
+      if (data?.error) {
         errorCode = data.error.code || errorCode
         errorMessage = data.error.message || errorMessage
       }

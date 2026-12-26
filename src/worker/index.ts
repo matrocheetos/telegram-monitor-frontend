@@ -106,15 +106,6 @@ export default {
       }
     }
 
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request)
-    }
-
-    return new Response('Not found', {
-      status: 404,
-      headers: {
-        ...SECURITY_RESPONSE_HEADERS,
-      },
-    })
+    return env.ASSETS.fetch(request)
   },
 } satisfies ExportedHandler<Env>

@@ -1,4 +1,4 @@
-import type { FormEvent, KeyboardEvent, RefObject } from 'react'
+import type { KeyboardEvent, RefObject, SubmitEvent } from 'react'
 import type { UserInterestDTO } from '../../lib/api/types'
 import { useI18n } from '../../lib/i18n'
 import { CheckIcon, CloseIcon } from '../ui/ActionIcons'
@@ -16,7 +16,7 @@ export interface InterestInlineEditProps {
   onTermChange: (value: string) => void
   onExcludedTermsChange: (value: string) => void
   onMaxPriceChange: (value: string) => void
-  onSubmit: (e: FormEvent) => void
+  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void
   onCancel: () => void
 }
 
@@ -51,7 +51,7 @@ export function InterestInlineEditRow({
       onKeyDown={handleKeyDown}
       noValidate
       data-testid={`inline-edit-row-${interest.id}`}
-      className="bg-[#eff6ff] border-[1.5px] border-[#93c5fd] rounded-[10px] py-3 px-4 my-1 flex flex-col gap-2"
+      className="bg-blue-50 border-[1.5px] border-blue-300 rounded-lg py-3 px-4 my-1 flex flex-col gap-2"
     >
       <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1.15fr)_136px_112px_84px] items-center gap-4">
         <div className="min-w-0">
@@ -111,7 +111,7 @@ export function InterestInlineEditRow({
           {formattedLastAlert ? (
             <span className="text-slate-500 tabular-nums">{formattedLastAlert}</span>
           ) : (
-            <span className="text-slate-400">{t.dashboard.noAlerts}</span>
+            <span className="text-slate-500">{t.dashboard.noAlerts}</span>
           )}
         </div>
 
@@ -181,7 +181,7 @@ export function InterestInlineEditCard({
       onKeyDown={handleKeyDown}
       noValidate
       data-testid={`inline-edit-card-${interest.id}`}
-      className="bg-[#eff6ff] border-[1.5px] border-[#93c5fd] rounded-[10px] p-3 flex flex-col gap-2.5"
+      className="bg-blue-50 border-[1.5px] border-blue-300 rounded-lg p-3 flex flex-col gap-2.5"
     >
       <div className="flex flex-col gap-1">
         <label htmlFor={termId} className="text-[11px] font-bold text-slate-700">
@@ -259,14 +259,14 @@ export function InterestInlineEditCard({
           type="button"
           onClick={onCancel}
           disabled={isPending}
-          className="h-10 px-3 rounded-lg bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1"
+          className="h-11 px-3 rounded-lg bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1"
         >
           {t.common.cancel}
         </button>
         <button
           type="submit"
           disabled={isPending}
-          className="h-10 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+          className="h-11 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
         >
           {isPending ? '…' : t.common.save}
         </button>

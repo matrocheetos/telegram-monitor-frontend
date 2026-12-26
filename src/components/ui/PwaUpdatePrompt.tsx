@@ -19,30 +19,32 @@ export function PwaUpdatePrompt() {
         clearInterval(intervalRef.current)
       }
 
-      intervalRef.current = setInterval(async () => {
-        if (registration.installing || typeof navigator === 'undefined') {
-          return
-        }
-
-        if ('connection' in navigator && !navigator.onLine) {
-          return
-        }
-
-        try {
-          const response = await fetch(swUrl, {
-            cache: 'no-store',
-            headers: {
-              cache: 'no-store',
-              'cache-control': 'no-cache',
-            },
-          })
-
-          if (response.status === 200) {
-            await registration.update()
+      intervalRef.current = setInterval(() => {
+        void (async () => {
+          if (registration.installing || typeof navigator === 'undefined') {
+            return
           }
-        } catch {
-          // Ignore transient offline or network failures during background SW checks.
-        }
+
+          if ('connection' in navigator && !navigator.onLine) {
+            return
+          }
+
+          try {
+            const response = await fetch(swUrl, {
+              cache: 'no-store',
+              headers: {
+                cache: 'no-store',
+                'cache-control': 'no-cache',
+              },
+            })
+
+            if (response.status === 200) {
+              await registration.update()
+            }
+          } catch {
+            // Ignore transient offline or network failures during background SW checks.
+          }
+        })()
       }, UPDATE_CHECK_INTERVAL_MS)
     },
   })

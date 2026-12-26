@@ -3,11 +3,12 @@ import { createFileRoute, Outlet, redirect, Link, useRouter } from '@tanstack/re
 import { authQueries, useLogoutMutation } from '../lib/api/queries'
 import { AppSidebar } from '../components/layout/AppSidebar'
 import { LanguageSwitcher } from '../components/layout/LanguageSwitcher'
+import { useBodyScrollLock } from '../components/ui/useBodyScrollLock'
 import { useI18n } from '../lib/i18n'
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(authQueries.session())
+    const session = await context.queryClient.query({ ...authQueries.session(), staleTime: 'static' })
 
     if (session.needsInitialSetup) {
       throw redirect({ to: '/setup' })
@@ -29,6 +30,8 @@ function AuthenticatedLayout() {
   const logoutMutation = useLogoutMutation()
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+
+  useBodyScrollLock(isDrawerOpen)
 
   const role = session.user?.role ?? 'user'
   const username = session.user?.username ?? ''
@@ -85,7 +88,7 @@ function AuthenticatedLayout() {
             <button
               type="button"
               onClick={() => setIsDrawerOpen(true)}
-              className="w-10 h-10 rounded-lg bg-[#1e293b] hover:bg-slate-800 border border-[#334155] text-white flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900"
+              className="w-11 h-11 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900"
               aria-label={t.aria.mobileMenuButton}
             >
               <svg
@@ -120,7 +123,7 @@ function AuthenticatedLayout() {
             </div>
           </div>
 
-          <div className="bg-[#1e293b] border border-[#334155] rounded-lg px-2.5 py-1.5 flex items-center shadow-xs flex-shrink-0">
+          <div className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 flex items-center shadow-xs flex-shrink-0">
             <LanguageSwitcher variant="dark" />
           </div>
         </div>
@@ -128,18 +131,18 @@ function AuthenticatedLayout() {
 
       {/* Mobile Navigation Bar (< 1024px, 44px height) */}
       <nav
-        aria-label="Mobile quick navigation"
-        className="lg:hidden h-11 bg-[#1e293b] border-b border-slate-700/80 px-3 flex items-center gap-2 sticky top-mobile-nav z-20 flex-shrink-0"
+        aria-label={t.aria.mobileQuickNav}
+        className="lg:hidden h-11 bg-slate-800 border-b border-slate-700/80 px-2 sm:px-3 flex items-center gap-1.5 sm:gap-2 sticky top-mobile-nav z-20 flex-shrink-0"
       >
-        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain no-scrollbar py-1">
+        <div className="flex-1 min-w-0 flex items-center gap-1 sm:gap-1.5 overflow-x-auto overscroll-x-contain no-scrollbar py-1">
           {mobilePills.map((pill) => (
             <Link
               key={pill.to}
               to={pill.to}
-              className="text-[11px] font-medium py-1.5 px-2.5 rounded-md text-slate-300 hover:text-white bg-slate-900/60 transition-colors whitespace-nowrap flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="text-[11px] font-medium py-1.5 px-1.5 sm:px-2.5 rounded-md text-slate-300 hover:text-white bg-slate-900/60 transition-colors whitespace-nowrap flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               activeProps={{
                 className:
-                  'text-[11px] font-bold py-1.5 px-2.5 rounded-md text-white bg-blue-600 transition-colors whitespace-nowrap flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+                  'text-[11px] font-bold py-1.5 px-1.5 sm:px-2.5 rounded-md text-white bg-blue-600 transition-colors whitespace-nowrap flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
               }}
             >
               {pill.label}
@@ -155,7 +158,7 @@ function AuthenticatedLayout() {
           disabled={logoutMutation.isPending}
           aria-label={t.common.logout}
           title={t.common.logout}
-          className="w-9 h-8 bg-[#334155] hover:bg-red-700 active:bg-red-800 text-slate-50 rounded-md flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="w-9 h-9 bg-slate-700 hover:bg-red-700 active:bg-red-800 text-slate-50 rounded-md flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
           <svg
             className="w-4 h-4"
@@ -179,7 +182,7 @@ function AuthenticatedLayout() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Menu de navegação"
+          aria-label={t.aria.navigationMenu}
           className="fixed inset-0 z-50 lg:hidden"
         >
           {/* Backdrop */}

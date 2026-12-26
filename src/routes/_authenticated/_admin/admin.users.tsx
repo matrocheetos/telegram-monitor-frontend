@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -11,6 +11,8 @@ import {
 } from '../../../lib/api/queries'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { EditIcon, TrashIcon } from '../../../components/ui/ActionIcons'
+import { ConfirmModal } from '../../../components/ui/ConfirmModal'
+import { EmptyState } from '../../../components/ui/EmptyState'
 import { ResetPasswordModal } from '../../../components/ui/ResetPasswordModal'
 import { UserActiveTermsModal } from '../../../components/ui/UserActiveTermsModal'
 import { useI18n } from '../../../lib/i18n'
@@ -43,9 +45,12 @@ function AdminUsersPage() {
   // Active terms inspection modal state
   const [selectedUserForTerms, setSelectedUserForTerms] = useState<AdminUserDTO | null>(null)
 
+  // Delete confirmation modal state
+  const [userPendingDelete, setUserPendingDelete] = useState<AdminUserDTO | null>(null)
+
   const currentUserId = session?.user?.id
 
-  const handleCreateUser = (e: FormEvent) => {
+  const handleCreateUser = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
 
@@ -80,9 +85,16 @@ function AdminUsersPage() {
   }
 
   const handleDeleteUser = (user: AdminUserDTO) => {
-    if (window.confirm(t.users.deleteUserConfirm(user.username))) {
-      deleteUserMutation.mutate(user.id)
-    }
+    setUserPendingDelete(user)
+  }
+
+  const handleConfirmDeleteUser = () => {
+    if (!userPendingDelete) return
+    deleteUserMutation.mutate(userPendingDelete.id, {
+      onSettled: () => {
+        setUserPendingDelete(null)
+      },
+    })
   }
 
   const handleOpenResetModal = (user: AdminUserDTO) => {
@@ -114,6 +126,22 @@ function AdminUsersPage() {
       {error && (
         <div role="alert" className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm font-semibold text-red-600">
           {error instanceof ApiError ? error.message : t.apiErrors.genericError}
+        </div>
+      )}
+
+      {resetPasswordMutation.error && (
+        <div role="alert" aria-live="polite" className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm font-semibold text-red-600">
+          {resetPasswordMutation.error instanceof ApiError
+            ? resetPasswordMutation.error.message
+            : t.apiErrors.genericError}
+        </div>
+      )}
+
+      {deleteUserMutation.error && (
+        <div role="alert" aria-live="polite" className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm font-semibold text-red-600">
+          {deleteUserMutation.error instanceof ApiError
+            ? deleteUserMutation.error.message
+            : t.apiErrors.genericError}
         </div>
       )}
 
@@ -175,7 +203,7 @@ function AdminUsersPage() {
               name="role"
               value={newRole}
               onChange={(e) => setNewRole(e.target.value as UserRole)}
-              className="h-11 px-3 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors cursor-pointer"
+              className="h-11 px-3 py-2 leading-normal bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors cursor-pointer"
             >
               <option value="user">{t.common.user}</option>
               <option value="admin">{t.common.administrator}</option>
@@ -194,13 +222,11 @@ function AdminUsersPage() {
 
       {/* Card: Usuários Cadastrados no Sistema (Board 6) */}
       {isLoading ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400 font-medium">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 font-medium">
           …
         </div>
       ) : !users || users.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 font-medium">
-          {t.emptyState.interests}
-        </div>
+        <EmptyState type="users" />
       ) : (
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-xs flex flex-col gap-4">
           <h2 className="text-base font-bold text-slate-900 select-none tabular-nums">
@@ -249,13 +275,13 @@ function AdminUsersPage() {
                       onClick={() => handleOpenResetModal(user)}
                       aria-label={t.users.resetPassword}
                       title={t.users.resetPassword}
-                      className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                      className="w-11 h-11 inline-flex items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 text-blue-700 transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                     >
                       <EditIcon />
                     </button>
 
                     {isSelf ? (
-                      <span className="h-10 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">
+                      <span className="h-11 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded-lg select-none">
                         {t.common.protected}
                       </span>
                     ) : (
@@ -265,7 +291,7 @@ function AdminUsersPage() {
                         disabled={deleteUserMutation.isPending}
                         aria-label={t.users.deleteUser}
                         title={t.users.deleteUser}
-                        className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                        className="w-11 h-11 inline-flex items-center justify-center rounded-lg bg-red-50 hover:bg-red-100 active:bg-red-200 border border-red-200 text-red-600 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                       >
                         <TrashIcon />
                       </button>
@@ -299,7 +325,7 @@ function AdminUsersPage() {
                       <span className="text-sm font-semibold text-slate-900 block truncate">
                         @{user.username}
                       </span>
-                      <span className="text-xs text-slate-400 block mt-0.5">
+                      <span className="text-xs text-slate-500 block mt-0.5">
                         {user.role === 'admin' ? t.common.administrator : t.common.active}
                       </span>
                     </div>
@@ -342,13 +368,13 @@ function AdminUsersPage() {
                         onClick={() => handleOpenResetModal(user)}
                         aria-label={t.users.resetPassword}
                         title={t.users.resetPassword}
-                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 text-blue-700 transition-colors cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                       >
                         <EditIcon />
                       </button>
 
                       {isSelf ? (
-                        <span className="h-9 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-lg select-none">
+                        <span className="h-9 px-3 inline-flex items-center justify-center text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded-lg select-none">
                           {t.common.protected}
                         </span>
                       ) : (
@@ -358,7 +384,7 @@ function AdminUsersPage() {
                           disabled={deleteUserMutation.isPending}
                           aria-label={t.users.deleteUser}
                           title={t.users.deleteUser}
-                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-red-50 hover:bg-red-100 active:bg-red-200 border border-red-200 text-red-600 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                         >
                           <TrashIcon />
                         </button>
@@ -391,6 +417,18 @@ function AdminUsersPage() {
         isOpen={selectedUserForTerms !== null}
         user={selectedUserForTerms}
         onClose={() => setSelectedUserForTerms(null)}
+      />
+
+      {/* Delete User Confirmation Modal */}
+      <ConfirmModal
+        isOpen={userPendingDelete !== null}
+        title={t.users.deleteUser}
+        message={userPendingDelete ? t.users.deleteUserConfirm(userPendingDelete.username) : ''}
+        confirmLabel={t.users.deleteUser}
+        variant="danger"
+        isPending={deleteUserMutation.isPending}
+        onConfirm={handleConfirmDeleteUser}
+        onCancel={() => setUserPendingDelete(null)}
       />
     </div>
   )

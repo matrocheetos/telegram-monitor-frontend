@@ -101,15 +101,17 @@ describe('ApiClient', () => {
 
     await expect(apiClient.login({ username: 'bad', password: 'pwd' })).rejects.toThrow(ApiError)
 
+    let caught: unknown
     try {
       await apiClient.login({ username: 'bad', password: 'pwd' })
     } catch (err) {
-      expect(err).toBeInstanceOf(ApiError)
-      const apiErr = err as ApiError
-      expect(apiErr.status).toBe(401)
-      expect(apiErr.code).toBe('invalid_credentials')
-      expect(apiErr.message).toBe('Invalid username or password')
+      caught = err
     }
+    expect(caught).toBeInstanceOf(ApiError)
+    const apiErr = caught as ApiError
+    expect(apiErr.status).toBe(401)
+    expect(apiErr.code).toBe('invalid_credentials')
+    expect(apiErr.message).toBe('Invalid username or password')
   })
 
   it('handles 403 Forbidden and 422 Unprocessable Entity properly', async () => {

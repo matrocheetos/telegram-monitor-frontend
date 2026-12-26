@@ -66,7 +66,7 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
       getParentRoute: () => rootRoute,
       id: '_authenticated',
       component: AuthenticatedRoute.options.component,
-      beforeLoad: async () => ({ session }),
+      beforeLoad: () => ({ session }),
     })
 
     const dashboard = createRoute({
@@ -143,7 +143,7 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
     it('renders Mobile Navigation Bar with scrollable pills, subtle divider and SVG logout icon', async () => {
       await renderWithSession(mockUserSession)
 
-      const navBar = screen.getByLabelText('Mobile quick navigation')
+      const navBar = screen.getByLabelText('Navegação rápida mobile')
       expect(navBar).toBeInTheDocument()
       expect(navBar.className).not.toContain('overflow-x-auto')
 
@@ -170,7 +170,7 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
 
       expect(screen.getAllByText('Admin Control Center')[0]).toBeInTheDocument()
 
-      const navBar = screen.getByLabelText('Mobile quick navigation')
+      const navBar = screen.getByLabelText('Navegação rápida mobile')
       const pillsWrapper = navBar.firstElementChild as HTMLElement
       expect(pillsWrapper.className).toContain('overflow-x-auto')
       expect(within(navBar).getByRole('link', { name: 'Telegram' })).toBeInTheDocument()
@@ -204,7 +204,7 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
       const logoutSpy = vi.spyOn(apiClient, 'logout').mockResolvedValue(undefined)
       const { router } = await renderWithSession(mockUserSession)
 
-      const navBar = screen.getByLabelText('Mobile quick navigation')
+      const navBar = screen.getByLabelText('Navegação rápida mobile')
       const quickLogoutBtn = within(navBar).getByRole('button', { name: 'Encerrar Sessão' })
       fireEvent.click(quickLogoutBtn)
 
@@ -410,12 +410,12 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
 
       await screen.findAllByText('Canal Teste')
 
-      // 3 KPIs in grid-cols-3
-      const kpisGrid = container.querySelector('.grid.grid-cols-3')
+      // 3 KPIs stacked on mobile, 3 cols on md+
+      const kpisGrid = container.querySelector('.grid.grid-cols-1.md\\:grid-cols-3')
       expect(kpisGrid).not.toBeNull()
 
-      // Toggles have 42px height on mobile
-      const toggleButtons = container.querySelectorAll('.h-\\[42px\\]')
+      // Toggles have 44px height (h-11) on mobile
+      const toggleButtons = container.querySelectorAll('.h-11')
       expect(toggleButtons.length).toBeGreaterThanOrEqual(2)
     })
 
@@ -466,7 +466,7 @@ describe('Fase 10: Mobile Responsiveness (Boards 1 to 8 - Mobile)', () => {
       const mobileResetBtn = within(mobileList as HTMLElement).getByRole('button', {
         name: 'Redefinir Senha',
       })
-      expect(mobileResetBtn).toHaveClass('w-10', 'h-10')
+      expect(mobileResetBtn).toHaveClass('w-11', 'h-11')
       expect(mobileResetBtn.querySelector('svg')).not.toBeNull()
       expect(mobileResetBtn.textContent).toBe('')
     })

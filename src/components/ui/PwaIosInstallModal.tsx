@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useI18n } from '../../lib/i18n'
+import { useBodyScrollLock } from './useBodyScrollLock'
 
 export interface PwaIosInstallModalProps {
   isOpen: boolean
@@ -8,6 +9,8 @@ export interface PwaIosInstallModalProps {
 
 export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps) {
   const { t } = useI18n()
+
+  useBodyScrollLock(isOpen)
 
   useEffect(() => {
     if (!isOpen) return
@@ -41,7 +44,7 @@ export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps)
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-10 h-10 rounded-lg bg-[#eff6ff] border border-[#93c5fd] text-[#1d4ed8] flex items-center justify-center shrink-0"
+              className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-300 text-blue-700 flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               <svg
@@ -59,7 +62,7 @@ export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps)
             </div>
 
             <div className="flex flex-col min-w-0">
-              <span className="text-[11px] font-bold tracking-wider uppercase text-[#1d4ed8] leading-snug">
+              <span className="text-[11px] font-bold tracking-wider uppercase text-blue-700 leading-snug">
                 {t.pwa.iosModalBadge}
               </span>
               <h2
@@ -95,7 +98,7 @@ export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps)
         <ol className="flex flex-col gap-3">
           <li className="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
             <div
-              className="w-8 h-8 rounded-md bg-[#eff6ff] border border-[#bfdbfe] text-[#1d4ed8] flex items-center justify-center shrink-0"
+              className="w-8 h-8 rounded-md bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               <svg
@@ -120,7 +123,7 @@ export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps)
 
           <li className="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
             <div
-              className="w-8 h-8 rounded-md bg-[#eff6ff] border border-[#bfdbfe] text-[#1d4ed8] flex items-center justify-center shrink-0"
+              className="w-8 h-8 rounded-md bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               <svg
@@ -145,7 +148,7 @@ export function PwaIosInstallModal({ isOpen, onClose }: PwaIosInstallModalProps)
 
           <li className="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
             <div
-              className="w-8 h-8 rounded-md bg-[#ecfdf5] border border-[#a7f3d0] text-[#047857] flex items-center justify-center shrink-0"
+              className="w-8 h-8 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               <svg

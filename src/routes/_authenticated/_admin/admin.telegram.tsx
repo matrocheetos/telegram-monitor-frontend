@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -9,6 +9,7 @@ import {
   useTelegramDisconnectMutation,
 } from '../../../lib/api/queries'
 import { PageHeader } from '../../../components/layout/PageHeader'
+import { ConfirmModal } from '../../../components/ui/ConfirmModal'
 import { useI18n } from '../../../lib/i18n'
 import { ApiError } from '../../../lib/api/client'
 
@@ -36,10 +37,11 @@ function AdminTelegramPage() {
   const [password2FA, setPassword2FA] = useState('')
   const [step1Error, setStep1Error] = useState<string | null>(null)
   const [step2Error, setStep2Error] = useState<string | null>(null)
+  const [isDisconnectModalOpen, setIsDisconnectModalOpen] = useState(false)
 
   const isConnected = status?.connected === true
 
-  const handleSendCode = (e: FormEvent) => {
+  const handleSendCode = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setStep1Error(null)
 
@@ -66,7 +68,7 @@ function AdminTelegramPage() {
     )
   }
 
-  const handleVerify = (e: FormEvent) => {
+  const handleVerify = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setStep2Error(null)
 
@@ -87,9 +89,15 @@ function AdminTelegramPage() {
   }
 
   const handleDisconnect = () => {
-    if (window.confirm(t.telegram.disconnectConfirm)) {
-      disconnectMutation.mutate()
-    }
+    setIsDisconnectModalOpen(true)
+  }
+
+  const handleConfirmDisconnect = () => {
+    disconnectMutation.mutate(undefined, {
+      onSettled: () => {
+        setIsDisconnectModalOpen(false)
+      },
+    })
   }
 
   return (
@@ -102,12 +110,20 @@ function AdminTelegramPage() {
         </div>
       )}
 
+      {disconnectMutation.error && (
+        <div role="alert" aria-live="polite" className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm font-semibold text-red-600">
+          {disconnectMutation.error instanceof ApiError
+            ? disconnectMutation.error.message
+            : t.apiErrors.genericError}
+        </div>
+      )}
+
       {/* Session Status Banner (Board 4 Connected vs Board 4b Disconnected) */}
       {isConnected ? (
         <div className="bg-white border-2 border-emerald-300 rounded-xl p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="flex flex-col">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 uppercase tracking-wider select-none mb-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
               {t.telegram.activeSession}
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight tabular-nums">
@@ -121,7 +137,9 @@ function AdminTelegramPage() {
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <button
               type="button"
-              onClick={() => navigate({ to: '/admin/channels' })}
+              onClick={() => {
+                void navigate({ to: '/admin/channels' })
+              }}
               className="h-11 sm:h-auto px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer select-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1"
             >
               {t.telegram.selectChannels}
@@ -194,7 +212,7 @@ function AdminTelegramPage() {
                   inputMode="numeric"
                   spellCheck={false}
                   autoComplete="off"
-                  className="h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
+                  className="h-11 sm:h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
                 />
               </div>
 
@@ -213,7 +231,7 @@ function AdminTelegramPage() {
                   disabled={sendCodeMutation.isPending}
                   spellCheck={false}
                   autoComplete="off"
-                  className="h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
+                  className="h-11 sm:h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
                 />
               </div>
 
@@ -232,7 +250,7 @@ function AdminTelegramPage() {
                   disabled={sendCodeMutation.isPending}
                   inputMode="tel"
                   autoComplete="tel"
-                  className="h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
+                  className="h-11 sm:h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors"
                 />
               </div>
             </form>
@@ -289,14 +307,14 @@ function AdminTelegramPage() {
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   spellCheck={false}
-                  className="h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 transition-colors disabled:bg-slate-100 tabular-nums"
+                  className="h-11 sm:h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 transition-colors disabled:bg-slate-100 tabular-nums"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="tg-2fa" className="text-xs font-semibold text-slate-700">
                   {t.telegram.twoFactor}{' '}
-                  <span className="font-normal text-slate-400">{t.telegram.twoFactorOptional}</span>
+                  <span className="font-normal text-slate-500">{t.telegram.twoFactorOptional}</span>
                 </label>
                 <input
                   id="tg-2fa"
@@ -307,7 +325,7 @@ function AdminTelegramPage() {
                   placeholder="••••••••••••"
                   disabled={!codeSent || verifyMutation.isPending}
                   autoComplete="current-password"
-                  className="h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 transition-colors disabled:bg-slate-100"
+                  className="h-11 sm:h-10 px-3.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 transition-colors disabled:bg-slate-100"
                 />
               </div>
 
@@ -334,6 +352,17 @@ function AdminTelegramPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={isDisconnectModalOpen}
+        title={t.telegram.disconnect}
+        message={t.telegram.disconnectConfirm}
+        confirmLabel={t.telegram.disconnect}
+        variant="danger"
+        isPending={disconnectMutation.isPending}
+        onConfirm={handleConfirmDisconnect}
+        onCancel={() => setIsDisconnectModalOpen(false)}
+      />
     </div>
   )
 }

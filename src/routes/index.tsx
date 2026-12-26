@@ -3,7 +3,7 @@ import { authQueries } from '../lib/api/queries'
 
 export const Route = createFileRoute('/')({
   beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(authQueries.session())
+    const session = await context.queryClient.query({ ...authQueries.session(), staleTime: 'static' })
 
     if (session.needsInitialSetup) {
       throw redirect({ to: '/setup' })

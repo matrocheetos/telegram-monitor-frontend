@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { authQueries, useSetupMutation } from '../lib/api/queries'
 import { AuthTopBar } from '../components/layout/AuthTopBar'
@@ -8,7 +8,7 @@ import { ApiError } from '../lib/api/client'
 
 export const Route = createFileRoute('/setup')({
   beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(authQueries.session())
+    const session = await context.queryClient.query({ ...authQueries.session(), staleTime: 'static' })
 
     if (!session.needsInitialSetup) {
       if (session.authenticated) {
@@ -33,7 +33,7 @@ function SetupPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [clientError, setClientError] = useState<string | null>(null)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setClientError(null)
 
@@ -63,7 +63,7 @@ function SetupPage() {
     )
   }
 
-  const errorMessage = clientError || (setupMutation.error instanceof ApiError ? setupMutation.error.message : null)
+  const errorMessage = clientError ?? (setupMutation.error instanceof ApiError ? setupMutation.error.message : null)
 
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col justify-between items-center">

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -29,9 +29,21 @@ function parsePriceInput(raw: string): number | null | 'invalid' {
   const trimmed = raw.trim()
   if (!trimmed) return null
 
-  const normalized = /^\d{1,3}(\.\d{3})*(,\d+)?$/.test(trimmed)
-    ? trimmed.replace(/\./g, '').replace(',', '.')
-    : trimmed.replace(',', '.')
+  let normalized: string
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(trimmed)) {
+    normalized = trimmed.replace(/\./g, '').replace(',', '.')
+  } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(trimmed)) {
+    normalized = trimmed.replace(/,/g, '')
+  } else if (trimmed.includes(',') && trimmed.includes('.')) {
+    const lastComma = trimmed.lastIndexOf(',')
+    const lastDot = trimmed.lastIndexOf('.')
+    normalized =
+      lastComma > lastDot
+        ? trimmed.replace(/\./g, '').replace(',', '.')
+        : trimmed.replace(/,/g, '')
+  } else {
+    normalized = trimmed.replace(',', '.')
+  }
 
   const val = Number(normalized)
   if (!Number.isFinite(val) || val <= 0) {
@@ -94,23 +106,23 @@ function DashboardPage() {
     return () => window.removeEventListener('keydown', handleGlobalEscape)
   }, [editingInterestId])
 
-  const username = data?.userTopic ? data.userTopic.split('/').pop() || 'user' : 'user'
+  const username = data?.userTopic ? (data.userTopic.split('/').pop() ?? 'user') : 'user'
   const userNormalizedTopic =
-    data?.userNormalizedTopic ||
+    data?.userNormalizedTopic ??
     (data?.userTopic ? data.userTopic.replace(/\//g, '-') : `promo-user-${username}`)
   const couponsNormalizedTopic =
     data?.couponsTopic ? data.couponsTopic.replace(/\//g, '-') : 'promo-cupom'
 
-  const userPublicUrl = data?.userPublicUrl || ''
-  const couponsPublicUrl = data?.couponsPublicUrl || ''
+  const userPublicUrl = data?.userPublicUrl ?? ''
+  const couponsPublicUrl = data?.couponsPublicUrl ?? ''
   const fallbackBaseUrl = userPublicUrl
     ? userPublicUrl.substring(0, userPublicUrl.lastIndexOf('/'))
     : couponsPublicUrl
       ? couponsPublicUrl.substring(0, couponsPublicUrl.lastIndexOf('/'))
       : ''
-  const ntfyServerUrl = data?.ntfyBaseUrl || fallbackBaseUrl
+  const ntfyServerUrl = data?.ntfyBaseUrl ?? fallbackBaseUrl
 
-  const handleAddInterest = (e: FormEvent) => {
+  const handleAddInterest = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
 
@@ -158,7 +170,7 @@ function DashboardPage() {
     setEditError(null)
   }
 
-  const handleSaveEdit = (e: FormEvent, id: number) => {
+  const handleSaveEdit = (e: SubmitEvent<HTMLFormElement>, id: number) => {
     e.preventDefault()
     setEditError(null)
 
@@ -219,7 +231,7 @@ function DashboardPage() {
     }
     const formatted = new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency: locale === 'pt-BR' ? 'BRL' : 'USD',
+      currency: 'BRL',
     }).format(maxPrice)
     return t.dashboard.upTo(formatted)
   }
@@ -262,7 +274,7 @@ function DashboardPage() {
                 className="text-[20px] sm:text-[22px] font-bold text-slate-900 tracking-tight truncate mt-1"
                 translate="no"
               >
-                {data?.userTopic || 'promo/user/…'}
+                {data?.userTopic ?? 'promo/user/…'}
               </span>
               <span
                 className="text-[12px] text-slate-600 font-normal truncate mt-0.5"
@@ -277,7 +289,7 @@ function DashboardPage() {
             <button
               type="button"
               onClick={() => setInfoModalVariant('product')}
-              className="lg:hidden w-9 h-9 rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#93c5fd] text-[#1d4ed8] flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+              className="lg:hidden w-10 h-10 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-300 text-blue-700 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
               aria-label={t.aria.ntfyInfoButton}
             >
               <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -293,7 +305,7 @@ function DashboardPage() {
             <button
               type="button"
               onClick={() => setInfoModalVariant('product')}
-              className="hidden lg:flex w-9 h-9 rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#93c5fd] text-[#1d4ed8] items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+              className="hidden lg:flex w-9 h-9 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-300 text-blue-700 items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
               aria-label={t.aria.ntfyInfoButton}
             >
               <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -333,7 +345,7 @@ function DashboardPage() {
                 className="text-[20px] sm:text-[22px] font-bold text-slate-900 tracking-tight truncate mt-1"
                 translate="no"
               >
-                {data?.couponsTopic || 'promo/cupom'}
+                {data?.couponsTopic ?? 'promo/cupom'}
               </span>
               <span
                 className="text-[12px] text-slate-600 font-normal truncate mt-0.5"
@@ -348,7 +360,7 @@ function DashboardPage() {
             <button
               type="button"
               onClick={() => setInfoModalVariant('coupon')}
-              className="lg:hidden w-9 h-9 rounded-lg bg-[#f0fdf4] hover:bg-emerald-100 active:bg-emerald-200 border border-[#86efac] text-[#15803d] flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
+              className="lg:hidden w-10 h-10 rounded-lg bg-green-50 hover:bg-emerald-100 active:bg-emerald-200 border border-green-300 text-green-700 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
               aria-label={t.aria.ntfyInfoButton}
             >
               <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -364,7 +376,7 @@ function DashboardPage() {
             <button
               type="button"
               onClick={() => setInfoModalVariant('coupon')}
-              className="hidden lg:flex w-9 h-9 rounded-lg bg-[#f0fdf4] hover:bg-emerald-100 active:bg-emerald-200 border border-[#86efac] text-[#15803d] items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
+              className="hidden lg:flex w-9 h-9 rounded-lg bg-green-50 hover:bg-emerald-100 active:bg-emerald-200 border border-green-300 text-green-700 items-center justify-center transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
               aria-label={t.aria.ntfyInfoButton}
             >
               <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -500,8 +512,20 @@ function DashboardPage() {
       </div>
 
       {/* Monitored Terms Section */}
+      {deleteInterestMutation.error && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm font-semibold text-red-600"
+        >
+          {deleteInterestMutation.error instanceof ApiError
+            ? deleteInterestMutation.error.message
+            : t.apiErrors.genericError}
+        </div>
+      )}
+
       {isLoading ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400 font-medium">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 font-medium">
           …
         </div>
       ) : !data || data.interests.length === 0 ? (
@@ -573,7 +597,7 @@ function DashboardPage() {
                         {formatDate(item.lastAlertAt)}
                       </span>
                     ) : (
-                      <span className="text-[11px] text-slate-400">{t.dashboard.noAlerts}</span>
+                      <span className="text-[11px] text-slate-500">{t.dashboard.noAlerts}</span>
                     )}
                     <div className="flex items-center gap-2">
                       <button
@@ -582,7 +606,7 @@ function DashboardPage() {
                         disabled={deleteInterestMutation.isPending}
                         aria-label={t.common.edit}
                         title={t.common.edit}
-                        className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                        className="w-11 h-11 inline-flex items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 text-blue-700 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                       >
                         <EditIcon />
                       </button>
@@ -592,7 +616,7 @@ function DashboardPage() {
                         disabled={deleteInterestMutation.isPending}
                         aria-label={t.common.remove}
                         title={t.common.remove}
-                        className="w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                        className="w-11 h-11 inline-flex items-center justify-center rounded-lg bg-red-50 hover:bg-red-100 active:bg-red-200 border border-red-200 text-red-600 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                       >
                         <TrashIcon />
                       </button>
@@ -673,7 +697,7 @@ function DashboardPage() {
                           {formatDate(item.lastAlertAt)}
                         </span>
                       ) : (
-                        <span className="text-slate-400">{t.dashboard.noAlerts}</span>
+                        <span className="text-slate-500">{t.dashboard.noAlerts}</span>
                       )}
                     </div>
 
@@ -684,7 +708,7 @@ function DashboardPage() {
                         disabled={deleteInterestMutation.isPending}
                         aria-label={t.common.edit}
                         title={t.common.edit}
-                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#eff6ff] hover:bg-blue-100 active:bg-blue-200 border border-[#bfdbfe] text-[#1d4ed8] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 text-blue-700 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                       >
                         <EditIcon />
                       </button>
@@ -694,7 +718,7 @@ function DashboardPage() {
                         disabled={deleteInterestMutation.isPending}
                         aria-label={t.common.remove}
                         title={t.common.remove}
-                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-[#fef2f2] hover:bg-red-100 active:bg-red-200 border border-[#fecaca] text-[#dc2626] transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-red-50 hover:bg-red-100 active:bg-red-200 border border-red-200 text-red-600 transition-colors cursor-pointer touch-manipulation disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                       >
                         <TrashIcon />
                       </button>

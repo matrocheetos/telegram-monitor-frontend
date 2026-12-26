@@ -17,8 +17,8 @@ describe('I18n System', () => {
 
   it('guarantees key parity between pt-BR and en-US dictionaries', () => {
     function compareKeys(obj1: Record<string, unknown>, obj2: Record<string, unknown>, path = '') {
-      const keys1 = Object.keys(obj1).sort()
-      const keys2 = Object.keys(obj2).sort()
+      const keys1 = Object.keys(obj1).toSorted()
+      const keys2 = Object.keys(obj2).toSorted()
 
       expect(keys1).toEqual(keys2)
 
@@ -47,7 +47,7 @@ describe('I18n System', () => {
 
     expect(result.current.locale).toBe('pt-BR')
     expect(result.current.t.common.appName).toBe('Monitor de Promos')
-    expect(result.current.t.login.submit).toBe('Login')
+    expect(result.current.t.login.submit).toBe('Entrar')
     expect(document.documentElement.lang).toBe('pt-BR')
     expect(document.title).toBe('Monitor de Promos')
 
@@ -118,12 +118,12 @@ describe('I18n System', () => {
     const enButton = screen.getByRole('button', { name: 'EN' })
 
     expect(ptButton).toHaveClass('text-blue-600', 'font-bold')
-    expect(enButton).toHaveClass('text-slate-500', 'font-normal')
+    expect(enButton).toHaveClass('text-slate-600', 'font-normal')
 
     fireEvent.click(enButton)
 
     expect(enButton).toHaveClass('text-blue-600', 'font-bold')
-    expect(ptButton).toHaveClass('text-slate-500', 'font-normal')
+    expect(ptButton).toHaveClass('text-slate-600', 'font-normal')
     expect(localStorage.getItem('lang')).toBe('en-US')
   })
 })

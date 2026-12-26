@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import type { SubmitEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { offersQueries } from '../../lib/api/queries'
@@ -16,9 +17,11 @@ interface OffersSearch {
 
 export const Route = createFileRoute('/_authenticated/offers')({
   validateSearch: (search: Record<string, unknown>): OffersSearch => {
+    const rawTab = search.tab
+    const rawQ = search.q
     return {
-      tab: (search.tab as 'products' | 'coupons') || undefined,
-      q: (search.q as string) || undefined,
+      tab: rawTab === 'coupons' ? 'coupons' : rawTab === 'products' ? 'products' : undefined,
+      q: typeof rawQ === 'string' && rawQ.length > 0 ? rawQ : undefined,
     }
   },
   component: OffersPage,
@@ -30,15 +33,14 @@ function OffersPage() {
   const navigate = useNavigate({ from: Route.fullPath })
 
   const activeTab: 'products' | 'coupons' = search.tab === 'coupons' ? 'coupons' : 'products'
-  const [queryInput, setQueryInput] = useState(search.q || '')
+  const [queryInput, setQueryInput] = useState(search.q ?? '')
 
   useEffect(() => {
-    setQueryInput(search.q || '')
+    setQueryInput(search.q ?? '')
   }, [search.q])
 
   const { data, isLoading, error } = useQuery(
     offersQueries.list({
-      tab: activeTab,
       q: search.q,
     }),
   )
@@ -52,7 +54,7 @@ function OffersPage() {
     })
   }
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  const handleSearchSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     navigate({
       search: (prev) => ({
@@ -61,6 +63,12 @@ function OffersPage() {
       }),
     })
   }
+
+  const formatCurrencyBRL = (amount: number) =>
+    new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(amount)
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-'
@@ -125,6 +133,9 @@ function OffersPage() {
         {/* Search Input */}
         <form onSubmit={handleSearchSubmit} className="flex-1 md:max-w-md">
           <div className="relative">
+            <label htmlFor="offers-search" className="sr-only">
+              {t.aria.searchOffers}
+            </label>
             <input
               id="offers-search"
               name="q"
@@ -134,7 +145,7 @@ function OffersPage() {
               placeholder={t.offers.searchPlaceholder}
               autoComplete="off"
               spellCheck={false}
-              className="w-full h-11 pl-4 pr-10 bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors shadow-xs"
+              className="w-full h-11 pl-4 pr-11 bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 transition-colors shadow-xs"
             />
             {queryInput && (
               <button
@@ -143,8 +154,8 @@ function OffersPage() {
                   setQueryInput('')
                   navigate({ search: (prev) => ({ ...prev, q: undefined }) })
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-xs"
-                aria-label="Clear search"
+                className="w-9 h-9 inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 text-xs font-bold cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-md"
+                aria-label={t.aria.clearSearch}
               >
                 ✕
               </button>
@@ -155,7 +166,7 @@ function OffersPage() {
 
       {/* Content Area */}
       {isLoading ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400 font-medium">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 font-medium">
           …
         </div>
       ) : activeTab === 'products' ? (
@@ -177,7 +188,7 @@ function OffersPage() {
 
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold text-emerald-700 whitespace-nowrap tabular-nums">
-                      {item.formattedPrice || (item.extractedPrice ? `R$ ${item.extractedPrice.toFixed(2)}` : '-')}
+                      {item.formattedPrice || (item.extractedPrice ? formatCurrencyBRL(item.extractedPrice) : '-')}
                     </span>
                     <span className="inline-block bg-blue-50 border border-blue-200 text-blue-700 font-semibold text-[10px] px-2 py-0.5 rounded-md truncate max-w-[200px]">
                       {item.interestTerm}
@@ -185,7 +196,7 @@ function OffersPage() {
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-slate-400 tabular-nums truncate pr-2">
+                    <span className="text-[11px] text-slate-500 tabular-nums truncate pr-2">
                       {item.channelDisplay} · {formatDate(item.createdAt)}
                     </span>
 
@@ -196,12 +207,12 @@ function OffersPage() {
                           href={safeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="h-10 px-3.5 inline-flex items-center justify-center text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors cursor-pointer flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                          className="h-11 px-3.5 inline-flex items-center justify-center text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors cursor-pointer flex-shrink-0 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                         >
                           {t.offers.openLink}
                         </a>
                       ) : (
-                        <span className="text-xs text-slate-400 flex-shrink-0">-</span>
+                        <span className="text-xs text-slate-500 flex-shrink-0">-</span>
                       )
                     })()}
                   </div>
@@ -213,8 +224,8 @@ function OffersPage() {
             <div className="hidden md:block">
               <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 mb-2 flex items-center text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
                 <span className="flex-1">{t.offers.colOffer}</span>
-                <span className="w-36 text-left hidden sm:inline-block">{t.offers.colTerm}</span>
-                <span className="w-36 text-left hidden md:inline-block">{t.common.channel}</span>
+                <span className="w-36 text-left">{t.offers.colTerm}</span>
+                <span className="w-36 text-left">{t.common.channel}</span>
                 <span className="w-28 text-right">{t.offers.colPrice}</span>
                 <span className="w-32 text-center hidden lg:inline-block">{t.common.date}</span>
                 <span className="w-32 text-right">{t.common.action}</span>
@@ -232,23 +243,23 @@ function OffersPage() {
                       </p>
                     </div>
 
-                    <div className="w-36 text-left hidden sm:block">
+                    <div className="w-36 text-left">
                       <span className="inline-block bg-blue-50 border border-blue-200 text-blue-700 font-semibold text-xs px-2.5 py-0.5 rounded-md truncate max-w-full">
                         {item.interestTerm}
                       </span>
                     </div>
 
-                    <div className="w-36 text-left hidden md:block text-xs text-slate-600 font-normal truncate">
+                    <div className="w-36 text-left text-xs text-slate-600 font-normal truncate">
                       {item.channelDisplay}
                     </div>
 
                     <div className="w-28 text-right">
                       <span className="text-sm font-bold text-emerald-700 whitespace-nowrap tabular-nums">
-                        {item.formattedPrice || (item.extractedPrice ? `R$ ${item.extractedPrice.toFixed(2)}` : '-')}
+                        {item.formattedPrice || (item.extractedPrice ? formatCurrencyBRL(item.extractedPrice) : '-')}
                       </span>
                     </div>
 
-                    <div className="w-32 text-center hidden lg:block text-xs text-slate-400 tabular-nums">
+                    <div className="w-32 text-center hidden lg:block text-xs text-slate-500 tabular-nums">
                       {formatDate(item.createdAt)}
                     </div>
 
@@ -265,7 +276,7 @@ function OffersPage() {
                             {t.offers.openLink}
                           </a>
                         ) : (
-                          <span className="text-xs text-slate-400">-</span>
+                          <span className="text-xs text-slate-500">-</span>
                         )
                       })()}
                     </div>
@@ -301,14 +312,14 @@ function OffersPage() {
                 </p>
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-slate-400 tabular-nums truncate pr-2">
+                  <span className="text-[11px] text-slate-500 tabular-nums truncate pr-2">
                     {item.channelDisplay} · {formatDate(item.createdAt)}
                   </span>
                   <CopyButton
                     text={item.code}
                     label={t.common.copyCoupon}
                     variant="green"
-                    className="h-10 px-3.5 !text-xs rounded-md flex-shrink-0"
+                    className="h-11 px-3.5 !text-xs rounded-md flex-shrink-0 touch-manipulation"
                   />
                 </div>
               </div>
@@ -319,8 +330,8 @@ function OffersPage() {
           <div className="hidden md:block">
             <div className="bg-slate-100 border border-slate-200 rounded-lg px-4 py-2.5 mb-2 flex items-center text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
               <span className="w-48 text-left">{t.offers.colCouponCode}</span>
-              <span className="w-32 text-left hidden sm:inline-block">{t.common.store}</span>
-              <span className="flex-1 text-left hidden md:inline-block">{t.offers.colRuleMessage}</span>
+              <span className="w-32 text-left">{t.common.store}</span>
+              <span className="flex-1 text-left">{t.offers.colRuleMessage}</span>
               <span className="w-36 text-left hidden lg:inline-block">{t.common.channel}</span>
               <span className="w-32 text-center hidden xl:inline-block">{t.common.date}</span>
               <span className="w-32 text-right">{t.common.action}</span>
@@ -338,13 +349,13 @@ function OffersPage() {
                     </span>
                   </div>
 
-                  <div className="w-32 text-left hidden sm:block">
+                  <div className="w-32 text-left">
                     <span className="text-xs font-bold text-slate-900 truncate">
                       {item.storeName || '-'}
                     </span>
                   </div>
 
-                  <div className="flex-1 min-w-0 pr-4 hidden md:block">
+                  <div className="flex-1 min-w-0 pr-4">
                     <p className="text-xs text-slate-600 truncate" title={item.messageText}>
                       {item.messageText}
                     </p>
@@ -354,7 +365,7 @@ function OffersPage() {
                     {item.channelDisplay}
                   </div>
 
-                  <div className="w-32 text-center hidden xl:block text-xs text-slate-400 tabular-nums">
+                  <div className="w-32 text-center hidden xl:block text-xs text-slate-500 tabular-nums">
                     {formatDate(item.createdAt)}
                   </div>
 
